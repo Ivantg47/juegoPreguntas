@@ -1,0 +1,493 @@
+* { box-sizing: border-box; }
+
+:root {
+    --color-equipo-1: #00ffcc;
+    --color-equipo-2: #ff00ff;
+    /* ==========================================================================
+       🚀 ¡ESTA ES LA ÚNICA VARIABLE QUE DEBES MODIFICAR!
+       1.0 = Tamaño estándar base (100%)
+       1.15 = Aumenta el ancho de los componentes un 15% manteniendo proporciones
+       0.85 = Reduce el tamaño un 15% de forma armónica
+       ========================================================================== */
+    --escala-componentes: 1.0; 
+
+    /* Variables automáticas calculadas (No tocar) */
+    --ancho-centro-base: 52%;
+    --ancho-centro: calc(var(--ancho-centro-base) * var(--escala-componentes));
+    --left-centro: calc((100% - var(--ancho-centro)) / 2);
+    
+    --ancho-equipo-base: 14%;
+    --ancho-equipo: calc(var(--ancho-equipo-base) * var(--escala-componentes));
+    --aire-orillas: calc((var(--left-centro) - var(--ancho-equipo)) / 2);
+}
+
+body {
+    background: linear-gradient(135deg, #0b2230 0%, #1d3e56 100%);
+    color: white;
+    font-family: 'Arial Black', sans-serif;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+}
+
+/* PANTALLA BLINDAJE DE AUDIO */
+#pantalla-inicio {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: #0b2230;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#btn-iniciar-audio {
+    padding: 20px 40px;
+    font-size: 24px;
+    font-family: 'Arial Black', sans-serif;
+    background: #ffd700;
+    color: black;
+    border: 4px solid white;
+    border-radius: 15px;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+    transition: transform 0.2s;
+}
+
+#btn-iniciar-audio:hover { transform: scale(1.05); }
+
+/* MARCO EXTERIOR CON LUCES GIGANTES ANIMADAS */
+.marquesina-marco {
+    width: min(92vw, calc(88vh * 1.56));
+    height: min(88vh, calc(92vw / 1.56));
+    aspect-ratio: 1.56;
+    background: #0f4c81;
+    border: clamp(4px, 0.65cqw, 13px) solid #00152b;
+    border-radius: clamp(16px, 3.2cqw, 64px);
+    position: relative;
+    container-type: size;
+    animation: lucesBordeExterior 0.6s infinite alternate;
+    padding: 1.5%;
+    animation: lucesNeutras 0.6s infinite alternate; /* Animación por defecto */
+}
+
+@keyframes lucesNeutras {
+    0% { outline: 1.2vw dashed #ffcc00; box-shadow: 0 0 3vw #ffcc00, inset 0 0 2vw rgba(255,255,255,0.2); }
+    100% { outline: 1.2vw dashed #ff5500; box-shadow: 0 0 5vw #ff5500, inset 0 0 2vw rgba(255,255,255,0.3); }
+}
+
+/* --- ESTADO EQUIPO 1: TURNO ACTIVO (Luces Cyan / Verdes) --- */
+.marquesina-marco.turno-equipo1 {
+    animation: lucesEq1 0.4s infinite alternate; /* Parpadeo más rápido para dar emoción */
+}
+@keyframes lucesEq1 {
+    0% { outline: 1.2vw dashed var(--color-equipo-1); box-shadow: 0 0 4vw var(--color-equipo-1), inset 0 0 2vw var(--color-equipo-1); }
+    100% { outline: 1.2vw dashed color-mix(in srgb, var(--color-equipo-1) 65%, #000); box-shadow: 0 0 6vw var(--color-equipo-1), inset 0 0 3vw var(--color-equipo-1); }
+}
+
+/* --- ESTADO EQUIPO 2: TURNO ACTIVO (Luces Magenta / Azules) --- */
+.marquesina-marco.turno-equipo2 {
+    animation: lucesEq2 0.4s infinite alternate;
+}
+@keyframes lucesEq2 {
+    0% { outline: 1.2vw dashed var(--color-equipo-2); box-shadow: 0 0 4vw var(--color-equipo-2), inset 0 0 2vw var(--color-equipo-2); }
+    100% { outline: 1.2vw dashed color-mix(in srgb, var(--color-equipo-2) 65%, #000); box-shadow: 0 0 6vw var(--color-equipo-2), inset 0 0 3vw var(--color-equipo-2); }
+}
+
+/* FONDO INTERIOR (Malla estática de bombillas naranjas) */
+.fondo-focos {
+    background-color: #c46a1b;
+    background-image: radial-gradient(#ffaa3a 35%, transparent 40%);
+    background-size: 1.5vmin 1.5vmin;
+    border-radius: 3vw;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    background-clip: content-box;
+}
+
+/* DISEÑO DE LAS CAJAS DE PUNTUACIÓN NEGRAS */
+.marcador-caja {
+    background: #000;
+    border: clamp(2px, 0.32cqw, 7px) solid #444;
+    border-radius: clamp(6px, 0.95cqw, 20px);
+    color: #ffff00;
+    text-align: center;
+    font-family: monospace;
+    box-shadow: inset 0 0 2cqw rgba(255,255,0,0.5), 0 1.5cqh 2cqw rgba(0,0,0,0.6);
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 1. MARCADOR CENTRAL SUPERIOR (PUNTOS RONDA) - Automatizado */
+.marcador-arriba {
+    width: calc(20% * var(--escala-componentes));
+    height: auto;
+    aspect-ratio: 2.4;
+    top: 5%;
+    left: calc((100% - (20% * var(--escala-componentes))) / 2);
+    font-size: clamp(16px, calc(4.8cqw * var(--escala-componentes)), 80px);
+}
+
+/* 2. MARCADOR EQUIPO IZQUIERDA - Automatizado */
+.equipo-izq { 
+    width: var(--ancho-equipo);
+    height: auto;
+    aspect-ratio: 1.3;
+    top: 40%;
+    left: var(--aire-orillas); /* Se calcula dinámicamente para no quedar pegado a la orilla */
+    font-size: clamp(10px, calc(3.8cqw * var(--escala-componentes)), 72px);
+    letter-spacing: 0.2cqw;
+}
+
+/* 3. PANTALLA CENTRAL DE RESPUESTAS - Automatizada */
+.pantalla-negra {
+    width: var(--ancho-centro);
+    height: calc(60% * var(--escala-componentes));
+    top: calc(20% + (6% / var(--escala-componentes))); /* Equilibra la distancia con el marcador superior */
+    left: var(--left-centro);
+    background: #030303;
+    border: 0.6vw solid #b76e19;
+    border-radius: 1.2vw;
+    padding: 2vh 2vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    box-shadow: 0 1.5vh 3vw rgba(0,0,0,0.8), inset 0 0 3vw rgba(0,0,0,1);
+    position: absolute;
+}
+
+/* 4. MARCADOR EQUIPO DERECHA - Automatizado */
+.equipo-der { 
+    width: var(--ancho-equipo);
+    height: auto;
+    aspect-ratio: 1.3;
+    top: 40%;
+    right: var(--aire-orillas); /* Se calcula dinámicamente para no quedar pegado a la orilla */
+    font-size: clamp(10px, calc(3.8cqw * var(--escala-componentes)), 72px);
+    letter-spacing: 0.2cqw;
+}
+
+.identidad-equipo {
+    position: absolute;
+    top: 32%;
+    width: var(--ancho-equipo);
+    padding: 0.35vw 0.45vw;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.82);
+    border: 0.12vw solid currentColor;
+    border-radius: 0.5vw;
+    font-size: clamp(8px, calc(1.4cqw * var(--escala-componentes)), 26px);
+    font-weight: 900;
+    text-align: center;
+    text-overflow: ellipsis;
+    text-shadow: 0 0.12vw 0.2vw #000, 0 0 0.7vw currentColor;
+    white-space: nowrap;
+}
+
+.identidad-equipo-1 {
+    left: var(--aire-orillas);
+    color: var(--color-equipo-1);
+}
+
+.identidad-equipo-2 {
+    right: var(--aire-orillas);
+    color: var(--color-equipo-2);
+}
+
+.identidad-equipo span:first-child {
+    display: inline-flex;
+    width: clamp(10px, 2cqw, 34px);
+    height: clamp(10px, 2cqw, 34px);
+    margin-right: 0.4vw;
+    vertical-align: middle;
+}
+
+.identidad-equipo img,
+.nombre-equipo-ganador img {
+    width: 100%;
+    height: 100%;
+    margin-right: 0.4vw;
+    border-radius: 15%;
+    object-fit: cover;
+    vertical-align: middle;
+}
+
+.nombre-equipo-ganador img {
+    width: 1em;
+    height: 1em;
+}
+
+/* 5. ETIQUETA DE LA RONDA ABAJO - Automatizada */
+.ronda-tag {
+    width: calc(18% * var(--escala-componentes));
+    height: calc(5% * var(--escala-componentes));
+    bottom: 3%;
+    left: calc((100% - (18% * var(--escala-componentes))) / 2);
+    background: #ffd700;
+    color: #000;
+    border-radius: 2vw;
+    font-size: calc(2vmin * var(--escala-componentes));
+    font-weight: bold;
+    box-shadow: 0 0.8vh 2vw rgba(0,0,0,0.4);
+    border: 0.2vw solid #fff;
+    text-transform: uppercase;
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* FILAS DE RESPUESTAS - Automatizadas */
+.fila-respuesta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    flex: 1;
+    min-height: 0;
+    gap: 1vw;
+    font-size: calc(3.5vmin * var(--escala-componentes));
+    border-bottom: 0.4vh dashed #333;
+    padding-bottom: 1vh;
+    color: #f1f1f1;
+    letter-spacing: 0.1vw;
+}
+
+.fila-respuesta > div:first-child {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.contenedor-texto-capas {
+    position: relative;
+    display: block;
+    flex: 1;
+    height: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.guiones-fondo {
+    color: #d8d8d8; /* Color gris oscuro para que parezca un espacio vacío */
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    visibility: visible; /* Siempre visible desde el inicio */
+}
+
+.respuesta-texto-real {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    color: #fff;
+    /* Efecto cortina de izquierda a derecha */
+    clip-path: polygon(0 0, 0 0, 0 100%, 0% 100%);
+    opacity: 0;
+    transition: clip-path 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+}
+
+.respuesta-texto-real.revelada {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+    opacity: 1;
+}
+
+.numero-pregunta { color: #ffff00; margin-right: 1.5vw; }
+.puntos-tarjeta {
+    color: #ffff00;
+    font-family: monospace;
+    opacity: 0; /* Oculta por defecto */
+    transform: scale(0.5);
+    /* 🚀 REGLA CLAVE: Espera 0.8 segundos (lo que tarda el texto en revelarse) antes de aparecer */
+    transition: opacity 0.4s ease 0.8s, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.8s;
+}
+
+.puntos-tarjeta.mostrada {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.marcador-caja.activo {
+    border-color: var(--color-activo, #002fff);
+    box-shadow: 0 0 4vw var(--color-activo, #002fff), inset 0 0 2.5vw var(--color-activo, #002fff);
+    color: #efeff1;
+    animation: brincoActivo 0.3s infinite alternate;
+}
+
+@keyframes brincoActivo {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.04); }
+}
+
+/* CAPA GIGANTE DE STRIKE (OCULTA POR DEFECTO) */
+.capa-strike-pantalla {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(180, 0, 0, 0.11); /* Rojo show de TV */
+    z-index: 9999; /* Por encima de absolutamente todo */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4vw;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+/* Cuando JS activa la capa */
+.capa-strike-pantalla.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Diseño de las X Gigantes */
+.x-gigante {
+    font-size: 35vmin; /* Masivas */
+    color: #ff0000;
+    font-family: 'Arial Black', sans-serif;
+    text-shadow: 0 0 5vw #910101, 0 0 10vw #910101;
+    transform: scale(0.5);
+    opacity: 0;
+}
+
+/* Animación de entrada y parpadeo de las X */
+.capa-strike-pantalla.visible .x-gigante {
+    animation: aparecerYParpadearX 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, parpadeoRojo 0.5s infinite alternate 0.4s;
+}
+
+@keyframes aparecerYParpadearX {
+    0% { transform: scale(0.2); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes parpadeoRojo {
+    0% { filter: drop-shadow(0 0 2vw #ff0000); opacity: 0.7; }
+    100% { filter: drop-shadow(0 0 8vw #ff0000); opacity: 1; }
+}
+
+/* CAPA DE PANTALLA DEL GANADOR */
+.capa-ganador {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: radial-gradient(circle, #1d3e56 0%, #0b2230 80%);
+    z-index: 10001;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5vh;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    overflow: hidden;
+}
+
+.capa-ganador.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.trofeo-ganador {
+    font-size: 18vmin;
+    opacity: 0;
+    transform: scale(0.3) rotate(-20deg);
+}
+
+.capa-ganador.visible .trofeo-ganador {
+    animation: aparecerTrofeo 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, flotarTrofeo 2s ease-in-out infinite 0.8s;
+}
+
+@keyframes aparecerTrofeo {
+    0% { transform: scale(0.3) rotate(-20deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes flotarTrofeo {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-2vh) scale(1.05); }
+}
+
+.titulo-ganador {
+    font-size: 6vmin;
+    color: #ffd700;
+    text-shadow: 0 0 2vw #ff9900;
+    letter-spacing: 0.3vw;
+    opacity: 0;
+}
+
+.nombre-equipo-ganador {
+    font-size: 9vmin;
+    color: #fff;
+    text-shadow: 0 0 3vw var(--color-equipo-1);
+    opacity: 0;
+}
+
+.puntos-equipo-ganador {
+    font-size: 5vmin;
+    font-family: monospace;
+    color: #00ffcc;
+    opacity: 0;
+}
+
+.cuenta-nueva-partida {
+    font-size: 2.5vmin;
+    font-family: monospace;
+    color: #cfd8dc;
+    opacity: 0;
+}
+
+.capa-ganador.visible .cuenta-nueva-partida {
+    animation: aparecerTexto 0.6s ease forwards;
+    animation-delay: 1.2s;
+}
+
+.capa-ganador.visible .titulo-ganador,
+.capa-ganador.visible .nombre-equipo-ganador,
+.capa-ganador.visible .puntos-equipo-ganador {
+    animation: aparecerTexto 0.6s ease forwards;
+}
+
+.capa-ganador.visible .titulo-ganador { animation-delay: 0.3s; }
+.capa-ganador.visible .nombre-equipo-ganador { animation-delay: 0.6s; }
+.capa-ganador.visible .puntos-equipo-ganador { animation-delay: 0.9s; }
+
+@keyframes aparecerTexto {
+    0% { opacity: 0; transform: translateY(2vh); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+/* CONFETI */
+.confeti-contenedor {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+}
+
+.confeti-pieza {
+    position: absolute;
+    top: -5vh;
+    width: 1.2vw;
+    height: 2.4vh;
+    opacity: 0.9;
+    animation: caerConfeti linear forwards;
+}
+
+@keyframes caerConfeti {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0.3; }
+}

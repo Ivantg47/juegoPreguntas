@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <title>Pulsador - Equipo 1</title>
+        <!-- 🚀 IMPORTAMOS EL CSS GENERAL -->
+        <link rel="stylesheet" href="css/buzzers.css">
+        <script src="/socket.io/socket.io.js"></script>
+    </head>
+    <body data-equipo="1">
+
+        <div class="nombre-equipo"><span class="avatar-equipo"></span><span class="texto-nombre-equipo">Equipo 1</span></div>
+        <div id="configuracion-equipo" class="configuracion-equipo">
+            <label for="nombre-equipo-input">Nombre del equipo</label>
+            <input id="nombre-equipo-input" type="text" minlength="2" maxlength="20" autocomplete="off" placeholder="Equipo 1">
+            <p>Selecciona un avatar</p>
+            <div id="paleta-avatares" class="paleta-avatares" aria-label="Avatares del equipo">Cargando avatares...</div>
+            <p>Elige un color</p>
+            <div class="paleta-colores" aria-label="Paleta de colores">
+                <button class="muestra-color" type="button" style="--color-muestra: #00ffcc" data-color="#00ffcc" aria-label="Cyan"></button>
+                <button class="muestra-color" type="button" style="--color-muestra: #ff00ff" data-color="#ff00ff" aria-label="Magenta"></button>
+                <button class="muestra-color" type="button" style="--color-muestra: #ffd700" data-color="#ffd700" aria-label="Amarillo"></button>
+                <button class="muestra-color" type="button" style="--color-muestra: #ff6b35" data-color="#ff6b35" aria-label="Naranja"></button>
+                <button class="muestra-color" type="button" style="--color-muestra: #4caf50" data-color="#4caf50" aria-label="Verde"></button>
+                <button class="muestra-color" type="button" style="--color-muestra: #3f8cff" data-color="#3f8cff" aria-label="Azul"></button>
+            </div>
+            <button id="btn-confirmar-equipo" type="button" disabled>Confirmar equipo</button>
+        </div>
+        <button id="btn-pulsar" disabled>PULSAR</button>
+        <div id="estado-texto">Esperando turno...</div>
+
+        <script src="js/pulsador.js"></script>
+    </body>
+</html>
