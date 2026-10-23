@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Pulsadores | Juego de Preguntas</title>
+        <link rel="stylesheet" href="css/index.css">
+        <link rel="stylesheet" href="css/pulsadores.css">
+    </head>
+    <body>
+        <main>
+            <header>
+                <h1>Pulsadores</h1>
+                <p>Escanea el codigo de cada equipo desde su telefono.</p>
+            </header>
+            <section class="contenido-pulsadores" aria-labelledby="acceso-equipos-title">
+                <h2 id="acceso-equipos-title">Acceso directo a los pulsadores</h2>
+                <div class="codigos-equipos">
+                    <article class="codigo-qr codigo-equipo-1">
+                        <h3>Equipo 1</h3>
+                        <div id="qr-equipo-1" aria-label="Codigo QR para abrir el pulsador del Equipo 1"></div>
+                        <a class="abrir-pulsador" id="enlace-equipo-1" href="jugador1.html">Abrir pulsador Equipo 1</a>
+                    </article>
+                    <article class="codigo-qr codigo-equipo-2">
+                        <h3>Equipo 2</h3>
+                        <div id="qr-equipo-2" aria-label="Codigo QR para abrir el pulsador del Equipo 2"></div>
+                        <a class="abrir-pulsador" id="enlace-equipo-2" href="jugador2.html">Abrir pulsador Equipo 2</a>
+                    </article>
+                </div>
+                <a class="volver-inicio" href="index.html">Volver al inicio</a>
+            </section>
+        </main>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+        <script>
+            if (window.QRCode) {
+                const equipos = [
+                    { id: '1', ruta: 'jugador1.html' },
+                    { id: '2', ruta: 'jugador2.html' }
+                ];
+
+                equipos.forEach(({ id, ruta }) => {
+                    const direccion = new URL(ruta, window.location.href).href;
+                    document.getElementById(`enlace-equipo-${id}`).href = direccion;
+
+                    new QRCode(document.getElementById(`qr-equipo-${id}`), {
+                    text: direccion,
+                    width: 220,
+                    height: 220,
+                    colorDark: '#10202d',
+                    colorLight: '#f4f7fb',
+                    correctLevel: QRCode.CorrectLevel.M
+                    });
+                });
+            }
+        </script>
+    </body>
+</html>

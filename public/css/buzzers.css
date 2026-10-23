@@ -1,0 +1,214 @@
+* { 
+    box-sizing: border-box; 
+    user-select: none; 
+    -webkit-user-select: none; 
+}
+
+body {
+    margin: 0;
+    padding: 24px 0;
+    background: #111e25;
+    color: white;
+    font-family: sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.nombre-equipo {
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--color-equipo);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.4);
+}
+
+/* EL BOTÓN GIGANTE */
+#btn-pulsar {
+    width: min(72vw, 38vh);
+    height: min(72vw, 38vh);
+    max-width: 290px;
+    max-height: 290px;
+    border-radius: 50%;
+    background: #e74c3c;
+    color: white;
+    font-size: 28px;
+    font-weight: bold;
+    text-transform: uppercase;
+    border: 8px solid #c0392b;
+    cursor: pointer;
+    box-shadow: 0 12px 0 #962d22, 0 20px 30px rgba(0,0,0,0.5);
+    transition: all 0.1s ease;
+    outline: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Efecto físico al oprimir */
+#btn-pulsar:active:not(:disabled) {
+    transform: translateY(8px);
+    box-shadow: 0 4px 0 #962d22, 0 10px 15px rgba(0,0,0,0.5);
+}
+
+/* ESTADO BLOQUEADO (Cuando el rival o tú ya presionaron) */
+#btn-pulsar:disabled {
+    background: #445460 !important;
+    border-color: #2c3842 !important;
+    box-shadow: 0 6px 0 #1b242a !important;
+    color: #637785;
+    cursor: not-allowed;
+    transform: translateY(4px);
+}
+
+#estado-texto {
+    margin-top: 30px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #8aa1b3;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+:root {
+    --color-equipo: #e74c3c;
+}
+
+#btn-pulsar:not(:disabled) {
+    background: var(--color-equipo) !important;
+    border-color: color-mix(in srgb, var(--color-equipo) 75%, #000) !important;
+    box-shadow: 0 12px 0 color-mix(in srgb, var(--color-equipo) 55%, #000), 0 20px 30px rgba(0,0,0,0.5) !important;
+}
+
+#btn-pulsar.ganador {
+    box-shadow: 0 0 40px var(--color-equipo) !important;
+}
+
+#btn-pulsar.ganador:disabled {
+    background: var(--color-equipo) !important;
+    border-color: color-mix(in srgb, var(--color-equipo) 75%, #000) !important;
+    color: #111;
+}
+
+.configuracion-equipo {
+    width: min(88vw, 330px);
+    margin-bottom: 20px;
+    padding: 14px;
+    border: 1px solid #637785;
+    border-radius: 6px;
+    background: #172a35;
+    text-align: center;
+}
+
+.configuracion-equipo[hidden] {
+    display: none;
+}
+
+.configuracion-equipo label,
+.configuracion-equipo p {
+    display: block;
+    margin: 0 0 10px;
+    color: #d6e4ec;
+    font-weight: bold;
+}
+
+.configuracion-equipo p {
+    margin-top: 14px;
+}
+
+#nombre-equipo-input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #8aa1b3;
+    border-radius: 4px;
+    background: #0d1b23;
+    color: white;
+    font-size: 16px;
+}
+
+.paleta-avatares,
+.paleta-colores {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.muestra-avatar {
+    width: 42px;
+    height: 42px;
+    padding: 3px;
+    overflow: hidden;
+    border: 2px solid #637785;
+    border-radius: 4px;
+    background: #0d1b23;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.muestra-avatar img,
+.avatar-equipo img {
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    object-fit: cover;
+}
+
+.avatar-equipo {
+    display: inline-flex;
+    width: 34px;
+    height: 34px;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.muestra-color {
+    width: 38px;
+    height: 38px;
+    border: 3px solid #f4f7fb;
+    border-radius: 50%;
+    background: var(--color-muestra);
+    box-shadow: 0 0 0 2px #172a35;
+    cursor: pointer;
+}
+
+.muestra-color:focus-visible,
+.muestra-color:hover,
+.muestra-avatar:focus-visible,
+.muestra-avatar:hover,
+.muestra-color.seleccionado,
+.muestra-avatar.seleccionado {
+    outline: 3px solid #ffd700;
+    outline-offset: 3px;
+}
+
+.muestra-color:disabled {
+    cursor: not-allowed;
+    filter: grayscale(1);
+    opacity: 0.28;
+    outline: none;
+}
+
+#btn-confirmar-equipo {
+    width: 100%;
+    margin-top: 18px;
+    padding: 12px;
+    border: 0;
+    border-radius: 4px;
+    background: #ffd700;
+    color: #111e25;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#btn-confirmar-equipo:disabled {
+    background: #445460;
+    color: #8aa1b3;
+    cursor: not-allowed;
+}

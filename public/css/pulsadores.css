@@ -1,0 +1,81 @@
+.pulsadores {
+    border-color: #d7b84d;
+    background: #31495c;
+}
+
+.contenido-pulsadores {
+    text-align: center;
+}
+
+.codigo-qr {
+    padding: 18px;
+    border: 1px solid #537084;
+    border-radius: 4px;
+    background: #f4f7fb;
+    text-align: center;
+}
+
+.codigo-qr h3 {
+    margin: 0 0 14px;
+    color: #10202d;
+    font-size: 1.35rem;
+}
+
+.codigo-equipo-1 {
+    border-color: #00c7b0;
+}
+
+.codigo-equipo-2 {
+    border-color: #e360c7;
+}
+
+.codigos-equipos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.codigo-qr > div {
+    display: grid;
+    min-height: 220px;
+    place-items: center;
+}
+
+.abrir-pulsador {
+    display: block;
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 4px;
+    color: #f4f7fb;
+    background: #203d50;
+    font-family: Verdana, Geneva, sans-serif;
+    text-decoration: none;
+}
+
+.volver-inicio {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 10px 14px;
+    border: 1px solid #d7b84d;
+    border-radius: 4px;
+    color: #f4f7fb;
+    background: #172d3d;
+    text-decoration: none;
+}
+
+.volver-inicio:hover,
+.volver-inicio:focus-visible {
+    color: #10202d;
+    background: #f6d365;
+    outline: none;
+}
+
+@media (max-width: 640px) {
+    .contenido-pulsadores {
+        text-align: center;
+    }
+
+    .codigos-equipos {
+        grid-template-columns: 1fr;
+    }
+}

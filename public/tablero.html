@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+    <header>
+        <title>Tablero Principal</title>
+        <script src="/socket.io/socket.io.js"></script>
+        <link rel="stylesheet" href="css/tablero.css" />
+    </header>
+    <body>
+        <!-- Pantalla bloqueo inicial -->
+        <div id="pantalla-inicio">
+            <button id="btn-iniciar-audio" onclick="desbloquearAudioGame()">ENTRAR AL TABLERO (ACTIVAR AUDIO)</button>
+        </div>
+        <div class="capa-strike-pantalla" id="pantallaStrike">
+            <div class="x-gigante" id="x1">X</div>
+            <div class="x-gigante" id="x2">X</div>
+            <div class="x-gigante" id="x3">X</div>
+        </div>
+        <div class="capa-ganador" id="pantallaGanador">
+            <div class="confeti-contenedor" id="confetiContenedor"></div>
+            <div class="trofeo-ganador">🏆</div>
+            <div class="titulo-ganador" id="tituloGanador">¡GANADOR!</div>
+            <div class="nombre-equipo-ganador" id="nombreEquipoGanador">Equipo 1</div>
+            <div class="puntos-equipo-ganador" id="puntosEquipoGanador">0 puntos</div>
+            <div class="cuenta-nueva-partida" id="cuentaNuevaPartida"></div>
+        </div>
+        <div class="marquesina-marco" id="marcoPrincipal">
+            <div class="fondo-focos">
+                
+                <!-- Marcador Central Superior (Dominante) -->
+                <div class="marcador-caja marcador-arriba" id="puntosRonda">0</div>
+
+                <!-- Marcador Equipo Izquierda (Listo para 4 dígitos) -->
+                <div class="identidad-equipo identidad-equipo-1"><span id="avatarEquipo1"></span><span id="nombreEquipo1">Equipo 1</span></div>
+                <div class="marcador-caja equipo-izq" id="eq1">----</div>
+
+                <!-- Tablero de respuestas central -->
+                <div class="pantalla-negra">
+                    <!-- Respuesta 1 -->
+                    <div class="fila-respuesta" id="r1">
+                        <div>
+                            <span class="numero-pregunta">1.</span>
+                            <div class="contenedor-texto-capas">
+                                <!-- Guiones estáticos de fondo -->
+                                <span class="guiones-fondo" id="guiones1">_ _ _ _ _ _ _ _ _ _ _ _ _</span>
+                                <!-- Respuesta real que se desliza por encima -->
+                                <span class="respuesta-texto-real" id="texto1"></span>
+                            </div>
+                        </div>
+                        <div class="puntos-tarjeta" id="pts1">--</div>
+                    </div>
+
+                    <!-- Respuesta 2 -->
+                    <div class="fila-respuesta" id="r2">
+                        <div>
+                            <span class="numero-pregunta">2.</span>
+                            <div class="contenedor-texto-capas">
+                                <span class="guiones-fondo" id="guiones2">_ _ _ _ _ _ _ _ _ _ _ _ _</span>
+                                <span class="respuesta-texto-real" id="texto2"></span>
+                            </div>
+                        </div>
+                        <div class="puntos-tarjeta" id="pts2">--</div>
+                    </div>
+
+                    <!-- Respuesta 3 -->
+                    <div class="fila-respuesta" id="r3">
+                        <div>
+                            <span class="numero-pregunta">3.</span>
+                            <div class="contenedor-texto-capas">
+                                <span class="guiones-fondo" id="guiones3">_ _ _ _ _ _ _ _ _ _ _ _ _</span>
+                                <span class="respuesta-texto-real" id="texto3"></span>
+                            </div>
+                        </div>
+                        <div class="puntos-tarjeta" id="pts3">--</div>
+                    </div>
+
+                    <!-- Respuesta 4 -->
+                    <div class="fila-respuesta" id="r4">
+                        <div>
+                            <span class="numero-pregunta">4.</span>
+                            <div class="contenedor-texto-capas">
+                                <span class="guiones-fondo" id="guiones4">_ _ _ _ _ _ _ _ _ _ _ _ _</span>
+                                <span class="respuesta-texto-real" id="texto4"></span>
+                            </div>
+                        </div>
+                        <div class="puntos-tarjeta" id="pts4">--</div>
+                    </div>
+
+                    <!-- Respuesta 5 -->
+                    <div class="fila-respuesta" id="r5">
+                        <div>
+                            <span class="numero-pregunta">5.</span>
+                            <div class="contenedor-texto-capas">
+                                <span class="guiones-fondo" id="guiones5">_ _ _ _ _ _ _ _ _ _ _ _ _</span>
+                                <span class="respuesta-texto-real" id="texto5"></span>
+                            </div>
+                        </div>
+                        <div class="puntos-tarjeta" id="pts5">--</div>
+                    </div>
+                </div>
+
+                <!-- Marcador Equipo Derecha (Listo para 4 dígitos) -->
+                <div class="identidad-equipo identidad-equipo-2"><span id="avatarEquipo2"></span><span id="nombreEquipo2">Equipo 2</span></div>
+                <div class="marcador-caja equipo-der" id="eq2">----</div>
+
+                <!-- Etiqueta de la Ronda Inferior -->
+                <div class="ronda-tag" id="numRonda">Ronda 2</div>
+
+            </div>
+        </div>
+        <script src="js/tablero.js"></script>
+    </body>
+</html>

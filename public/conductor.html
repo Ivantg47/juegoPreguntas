@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Panel del Conductor</title>
+        <script src="/socket.io/socket.io.js"></script>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="css/conductor.css" />
+    </head>
+    <body>
+
+        <h1>🎙️ Control Conductor</h1>
+
+        <div id="panel-jugable">
+        <!-- 1. BLOQUE DE STRIKES CON CANDADOS AUTOMÁTICOS -->
+        <div class="tarjeta">
+            <h3>Errores / Strikes de la Ronda</h3>
+            <div class="contenedor-strikes">
+                <button id="strike1" class="btn-strike" onclick="enviarStrike(1)">❌ 1 Strike</button>
+                <button id="strike2" class="btn-strike" onclick="enviarStrike(2)">❌❌ 2 Strikes</button>
+                <button id="strike3" class="btn-strike" onclick="enviarStrike(3)">❌❌❌ 3 Strikes</button>
+            </div>
+            <button onclick="enviarAccion('liberar_buzzer')" style="background: #e67e22; color: white; width: 100%; margin-top: 10px; padding: 10px;">🔄 Desbloquear Pulsadores (Buzzer)</button>
+            <button onclick="enviarAccion('respuesta_repetida')" style="background: #f1c40f; color: #111; width: 100%; margin-top: 10px; padding: 10px; font-weight: bold;">🔁 Respuesta ya mencionada</button>
+        </div>
+
+        <div class="tarjeta" style="background: #15222c; border-color: #2a3f50; text-align: center;">
+            <h3>Reloj de la Ronda (Invisible en TV)</h3>
+            <div id="cronometro-visual" style="font-size: 48px; font-family: monospace; font-weight: bold; color: #00ffcc; text-shadow: 0 0 15px rgba(0,255,204,0.4); margin: 5px 0;">
+                15s
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <!-- Botón para detener la cuenta regresiva y deliberar -->
+                <button id="btn-pausa-reloj" onclick="alternarPausaTemporizador()" style="flex: 1; background: #e67e22; color: white; padding: 8px;">
+                    ⏸️ Pausar Tiempo
+                </button>
+                <!-- Botón por si necesitas darles una prórroga o reiniciar los 15s -->
+                <button onclick="iniciarTemporizadorStrike()" style="flex: 1; background: #34495e; color: white; padding: 8px;">
+                    🔄 Reiniciar 15s
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. TRIVIA DINÁMICA (SE LLENA SOLA MEDIANTE EL JSON) -->
+        <div class="tarjeta">
+            <h3 id="conductor-titulo-pregunta">Cargando pregunta...</h3>
+            <div id="conductor-botones-respuestas">
+                <p style="text-align: center; color: #888;">Esperando datos del servidor...</p>
+            </div>
+        </div>
+
+        <div class="tarjeta" style="background: #1a2a35; border-color: #243b4a; margin-top: 10px;">
+            <h3>Cierre de Robo Fallido</h3>
+            <!-- Botón dinámico para descubrir lo que faltó una por una -->
+            <button id="btn-revelar-restantes" onclick="revelarSiguienteOculta()" style="background: #9b59b6; color: white; width: 100%; padding: 12px; font-weight: bold; border-radius: 5px; cursor: pointer;">
+                👁️ Revelar Siguiente Respuesta Oculta
+            </button>
+            <button id="btn-siguiente-sin-puntos" onclick="finalizarRondaSinPuntos()" style="background: #7f8c8d; color: white; width: 100%; margin-top: 10px; padding: 12px; font-weight: bold; border-radius: 5px; cursor: pointer; display: none;">
+                ➡️ Siguiente Ronda
+            </button>
+        </div>
+        
+        <!-- 3. ASIGNAR PUNTOS Y AVANZAR RONDA -->
+        <div class="tarjeta">
+            <h3>Asignar Puntos de Ronda Acumulados</h3>
+            <div class="contenedor-cierre">
+                <button class="btn-cierre" onclick="finalizarRondaYAsignar(1)">🏆 Puntos a Equipo 1</button>
+                <button class="btn-cierre" onclick="finalizarRondaYAsignar(2)">🏆 Puntos a Equipo 2</button>
+            </div>
+        </div>
+
+        <!-- 4. NAVEGACIÓN HISTÓRICA DE RESPALDO -->
+        <div class="tarjeta">
+            <h3>Progreso de Rondas</h3>
+            <div id="navegacion-rondas" class="contenedor-nav-rondas"></div>
+        </div>
+        </div>
+
+        <!-- 5. REINICIO MAESTRO -->
+        <div class="tarjeta tarjeta-peligro">
+            <h3 style="color: #f5c6cb; border-color: #721c24;">Zona de Peligro</h3>
+            <button id="btn-finalizar-partida" class="btn-finalizar" onclick="finalizarPartida()" disabled>🏁 Finalizar Partida y Mostrar Ganador</button>
+            <div id="aviso-nueva-partida" style="display: none; text-align: center; color: #ffd700; font-weight: bold; margin: 10px 0;"></div>
+            <button id="btn-nueva-partida" class="btn-finalizar" onclick="nuevaPartida()" style="display: none; background: #2ecc71;">🔄 Nueva Partida</button>
+            <button class="btn-reinicio" onclick="reiniciarPartidaCompleta()">⚠️ REINICIAR PARTIDA COMPLETA</button>
+        </div>
+
+        <!-- EL ELEMENTO <script> DE TU CONFIGURACIÓN ACTUAL SE MANTIENE AQUÍ ABAJO -->
+        <script src="js/conductor.js"></script>
+    </body>
+</html>

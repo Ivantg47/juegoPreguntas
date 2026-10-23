@@ -1,0 +1,508 @@
+const express = require('express');
+const app = express();
+const http = require('http').createServer(app);
+const io = require('socket.io')(http);
+const fs = require('fs');
+const path = require('node:path');
+
+app.use(express.static('public'));
+
+const DIRECTORIO_AVATARES = path.join(__dirname, '..', 'public', 'images', 'avatars');
+const EXTENSIONES_AVATAR = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg']);
+
+function obtenerAvataresDisponibles() {
+    try {
+        return fs.readdirSync(DIRECTORIO_AVATARES, { withFileTypes: true })
+            .filter(entrada => entrada.isFile() && EXTENSIONES_AVATAR.has(path.extname(entrada.name).toLowerCase()))
+            .map(entrada => ({
+                id: entrada.name,
+                nombre: path.parse(entrada.name).name.replace(/[-_]+/g, ' '),
+                url: `/images/avatars/${encodeURIComponent(entrada.name)}`
+            }));
+    } catch (error) {
+        if (error.code !== 'ENOENT') console.error('No se pudieron cargar los avatares.', error);
+        return [];
+    }
+}
+
+app.get('/api/avatares', (req, res) => {
+    res.json(obtenerAvataresDisponibles());
+});
+
+let todasLasPreguntasDelJSON = [];
+let listaDePreguntasMezcladas = []; 
+let rondasConcluidas = [];
+let indicePreguntaActual = 0;
+let juegoBloqueado = false;
+let quienPresiono = null;
+let puntuacionEquipo1 = 0;
+let puntuacionEquipo2 = 0;
+let puntosRondaActual = 0;
+let respuestasReveladas = new Set();
+let respuestasReveladasEnEstaRonda = 0;
+let cantidadDeRespuestasDeLaPreguntaActual = 0;
+let equipoDueñoDelBuzzerActual = null;
+let enPeriodoDeRobo  = false;
+let faseBuzzerInicial = true;
+let esperandoRespuestaRivalCaraACara = false;
+let equipoPrimerAciertoCaraACara = null;
+let indicePrimerAciertoCaraACara = null;
+let caraACaraReintentoActivo = false;
+let roboFallido = false;
+let roboExitoso = false;
+let strikesActuales = 0;
+let partidaFinalizada = false;
+let temporizadorNuevaPartida = null;
+const SEGUNDOS_AUTO_REINICIO = 20;
+const COLORES_PERMITIDOS = new Set(['#00ffcc', '#ff00ff', '#ffd700', '#ff6b35', '#4caf50', '#3f8cff']);
+let coloresEquipos = { equipo1: null, equipo2: null };
+let configuracionEquipos = {
+    equipo1: { nombre: '', avatar: '', listo: false },
+    equipo2: { nombre: '', avatar: '', listo: false }
+};
+
+function ambosEquiposListos() {
+    return configuracionEquipos.equipo1.listo && configuracionEquipos.equipo2.listo;
+}
+
+function obtenerPreguntaActual() {
+    return listaDePreguntasMezcladas[indicePreguntaActual];
+}
+
+function crearEstadoPreguntaActual() {
+    const preguntaActual = obtenerPreguntaActual();
+    const respuestasVisibles = Array.from(respuestasReveladas)
+        .map(id => ({ id, ...preguntaActual.respuestas[id - 1] }));
+
+    return {
+        numero: indicePreguntaActual,
+        total: listaDePreguntasMezcladas.length,
+        ronda: `RONDA ${indicePreguntaActual + 1}`,
+        datos: preguntaActual,
+        concluidas: rondasConcluidas,
+        puntosRonda: puntosRondaActual,
+        totalRespuestas: preguntaActual?.respuestas.length || 0,
+        respuestasReveladas: respuestasVisibles,
+        estado: {
+            juegoBloqueado,
+            turno: equipoDueñoDelBuzzerActual,
+            caraACara: faseBuzzerInicial || caraACaraReintentoActivo,
+            enPeriodoDeRobo,
+            roboFallido,
+            roboExitoso,
+            strikes: strikesActuales
+        },
+        coloresEquipos,
+        configuracionEquipos,
+        equiposListos: ambosEquiposListos()
+    };
+}
+
+function emitirMarcador() {
+    io.emit('actualizar-marcador', { equipo1: puntuacionEquipo1, equipo2: puntuacionEquipo2 });
+}
+
+function emitirBuzzer(equipo) {
+    io.emit('buzzer-activado', {
+        equipo: `Equipo ${equipo}`,
+        caraACara: faseBuzzerInicial || caraACaraReintentoActivo
+    });
+}
+
+function reiniciarEstadoRonda() {
+    puntosRondaActual = 0;
+    respuestasReveladas = new Set();
+    respuestasReveladasEnEstaRonda = 0;
+    equipoDueñoDelBuzzerActual = null;
+    enPeriodoDeRobo = false;
+    faseBuzzerInicial = true;
+    esperandoRespuestaRivalCaraACara = false;
+    equipoPrimerAciertoCaraACara = null;
+    indicePrimerAciertoCaraACara = null;
+    caraACaraReintentoActivo = false;
+    roboFallido = false;
+    roboExitoso = false;
+    strikesActuales = 0;
+}
+
+function avanzarRonda() {
+    io.emit('tablero-transferir-y-limpiar');
+
+    juegoBloqueado = false;
+    quienPresiono = null;
+    io.emit('buzzer-reiniciado');
+    io.emit('boton-liberado');
+
+    rondasConcluidas.push(indicePreguntaActual);
+    indicePreguntaActual++;
+    reiniciarEstadoRonda();
+
+    if (indicePreguntaActual < listaDePreguntasMezcladas.length) {
+        setTimeout(() => {
+            cantidadDeRespuestasDeLaPreguntaActual = obtenerPreguntaActual().respuestas.length;
+            io.emit('cargar-pregunta-actual', crearEstadoPreguntaActual());
+        }, 1500);
+    } else {
+        io.emit('juego-terminado', { mensaje: "¡Han completado todas las preguntas disponibles!" });
+    }
+}
+
+function ejecutarReinicioCompleto() {
+    if (temporizadorNuevaPartida) {
+        clearTimeout(temporizadorNuevaPartida);
+        temporizadorNuevaPartida = null;
+    }
+    partidaFinalizada = false;
+
+    puntuacionEquipo1 = 0;
+    puntuacionEquipo2 = 0;
+    indicePreguntaActual = 0;
+    juegoBloqueado = false;
+    quienPresiono = null;
+    rondasConcluidas = [];
+    coloresEquipos = { equipo1: null, equipo2: null };
+    configuracionEquipos = {
+        equipo1: { nombre: '', avatar: '', listo: false },
+        equipo2: { nombre: '', avatar: '', listo: false }
+    };
+
+    listaDePreguntasMezcladas = mezclarPreguntas(todasLasPreguntasDelJSON);
+    reiniciarEstadoRonda();
+    cantidadDeRespuestasDeLaPreguntaActual = obtenerPreguntaActual().respuestas.length;
+    console.log("¡El juego ha sido reiniciado por completo!");
+
+    emitirMarcador();
+
+    io.emit('cargar-pregunta-actual', crearEstadoPreguntaActual());
+
+    io.emit('buzzer-reiniciado');
+    io.emit('boton-liberado');
+}
+
+function mezclarPreguntas(arreglo) {
+    let listaCopia = [...arreglo];
+    for (let i = listaCopia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [listaCopia[i], listaCopia[j]] = [listaCopia[j], listaCopia[i]];
+    }
+    return listaCopia;
+}
+
+try {
+    todasLasPreguntasDelJSON = JSON.parse(fs.readFileSync('./public/preguntas.json', 'utf8'));
+    listaDePreguntasMezcladas = mezclarPreguntas(todasLasPreguntasDelJSON);
+    cantidadDeRespuestasDeLaPreguntaActual = listaDePreguntasMezcladas[indicePreguntaActual].respuestas.length;
+    console.log(`¡Partida iniciada! Se cargaron y mezclaron ${listaDePreguntasMezcladas.length} preguntas al azar.`);
+} catch (err) {
+    console.log("Error cargando preguntas.json, asegúrate de crearlo.", err);
+}
+
+io.on('connection', (socket) => {
+
+    // Mandar pregunta inicial con el estado de las concluidas
+    socket.emit('cargar-pregunta-actual', crearEstadoPreguntaActual());
+
+    // 🚀 BLINDAJE: Enviamos tanto equipo1/equipo2 como e1/e2 para que el tablero lea los puntos correctamente
+    socket.emit('actualizar-marcador', { equipo1: puntuacionEquipo1, equipo2: puntuacionEquipo2 });
+
+    socket.on('presionar-boton', (datos) => {
+        const equipo = Number(datos?.equipo);
+        if (ambosEquiposListos() && (equipo === 1 || equipo === 2) && !juegoBloqueado && !partidaFinalizada) {
+            juegoBloqueado = true;
+            quienPresiono = `Equipo ${equipo}`;
+            equipoDueñoDelBuzzerActual = equipo;
+            emitirBuzzer(equipo);
+        }
+    });
+
+    socket.on('configurar-equipo', (datos) => {
+        const equipo = Number(datos?.equipo);
+        const nombre = String(datos?.nombre || '').trim().replace(/\s+/g, ' ');
+        const avatar = String(datos?.avatar || '');
+        const color = String(datos?.color || '').toLowerCase();
+        const clavesPorEquipo = { 1: 'equipo1', 2: 'equipo2' };
+        const claveEquipo = clavesPorEquipo[equipo];
+
+        const colorYaAsignado = Object.values(coloresEquipos).includes(color);
+        const avatarDisponible = obtenerAvataresDisponibles().some(opcion => opcion.id === avatar);
+        if (!claveEquipo || nombre.length < 2 || nombre.length > 20 || !avatarDisponible
+            || !COLORES_PERMITIDOS.has(color) || configuracionEquipos[claveEquipo].listo || colorYaAsignado) {
+            return;
+        }
+
+        coloresEquipos[claveEquipo] = color;
+        configuracionEquipos[claveEquipo] = { nombre, avatar, listo: true };
+        io.emit('colores-equipos-actualizados', coloresEquipos);
+        io.emit('equipos-actualizados', {
+            configuracionEquipos,
+            coloresEquipos,
+            equiposListos: ambosEquiposListos()
+        });
+    });
+
+    socket.on('conductor-accion', (datos) => {
+        console.log(`Acción activada: ${datos.accion}`);
+        
+        if (datos.accion === 'respuesta_repetida') {
+            io.emit('tablero-respuesta-repetida');
+        }
+
+        else if (datos.accion === 'revelar_respuesta') {
+            const idRespuesta = Number(datos.id);
+            const preguntaActual = obtenerPreguntaActual();
+            const respuesta = preguntaActual?.respuestas[idRespuesta - 1];
+
+            if (!Number.isInteger(idRespuesta) || !respuesta || respuestasReveladas.has(idRespuesta)) {
+                return;
+            }
+
+            respuestasReveladas.add(idRespuesta);
+            respuestasReveladasEnEstaRonda++;
+            if (!roboFallido && !roboExitoso) puntosRondaActual += respuesta.puntos;
+            console.log(`Revelando respuesta ${idRespuesta}: ${respuesta.texto}`);
+
+            io.emit('tablero-revelar', {
+                id: idRespuesta,
+                texto: respuesta.texto,
+                puntos: respuesta.puntos,
+                puntosRonda: puntosRondaActual,
+                respuestasReveladas: respuestasReveladasEnEstaRonda,
+                totalRespuestas: preguntaActual.respuestas.length
+            });
+
+            if (caraACaraReintentoActivo && !enPeriodoDeRobo) {
+                caraACaraReintentoActivo = false;
+                console.log(`Cara a cara resuelto en reintento: el Equipo ${equipoDueñoDelBuzzerActual} continúa la ronda.`);
+                io.emit('cara-a-cara-finalizado', { equipo: equipoDueñoDelBuzzerActual });
+            } else if (faseBuzzerInicial && !enPeriodoDeRobo) {
+                if (esperandoRespuestaRivalCaraACara && equipoPrimerAciertoCaraACara === null) {
+                    faseBuzzerInicial = false;
+                    esperandoRespuestaRivalCaraACara = false;
+                    console.log(`Cara a cara resuelto: el Equipo ${equipoDueñoDelBuzzerActual} acertó tras el fallo rival.`);
+                    io.emit('cara-a-cara-finalizado', { equipo: equipoDueñoDelBuzzerActual });
+                } else if (!esperandoRespuestaRivalCaraACara && idRespuesta !== 1) {
+                    equipoPrimerAciertoCaraACara = equipoDueñoDelBuzzerActual;
+                    indicePrimerAciertoCaraACara = idRespuesta;
+                    esperandoRespuestaRivalCaraACara = true;
+                    equipoDueñoDelBuzzerActual = equipoPrimerAciertoCaraACara === 1 ? 2 : 1;
+
+                    console.log(`Cara a cara: el Equipo ${equipoDueñoDelBuzzerActual} responde para superar la posición ${indicePrimerAciertoCaraACara}.`);
+                    setTimeout(() => {
+                        emitirBuzzer(equipoDueñoDelBuzzerActual);
+                    }, 1500);
+                } else if (esperandoRespuestaRivalCaraACara) {
+                    const equipoGanador = idRespuesta < indicePrimerAciertoCaraACara
+                        ? equipoDueñoDelBuzzerActual
+                        : equipoPrimerAciertoCaraACara;
+
+                    equipoDueñoDelBuzzerActual = equipoGanador;
+                    faseBuzzerInicial = false;
+                    esperandoRespuestaRivalCaraACara = false;
+                    equipoPrimerAciertoCaraACara = null;
+                    indicePrimerAciertoCaraACara = null;
+
+                    console.log(`Cara a cara resuelto: el Equipo ${equipoGanador} continúa la ronda.`);
+                    io.emit('cara-a-cara-finalizado', { equipo: equipoGanador });
+                    emitirBuzzer(equipoGanador);
+                } else {
+                    faseBuzzerInicial = false;
+                    io.emit('cara-a-cara-finalizado', { equipo: equipoDueñoDelBuzzerActual });
+                }
+            }
+            
+            // 3. Si estábamos en periodo de robo y aciertan, el periodo de robo concluye limpiamente
+            if (enPeriodoDeRobo) {
+                enPeriodoDeRobo = false;
+                roboExitoso = true;
+                console.log(`¡Robo completado con éxito por el Equipo ${equipoDueñoDelBuzzerActual}!`);
+            }
+        }
+
+        else if (datos.accion === 'fallo_robo_puntos') {
+            if (!enPeriodoDeRobo || (equipoDueñoDelBuzzerActual !== 1 && equipoDueñoDelBuzzerActual !== 2)) {
+                return;
+            }
+
+            const equipoBeneficiario = equipoDueñoDelBuzzerActual === 1 ? 2 : 1;
+            if (equipoBeneficiario === 1) puntuacionEquipo1 += puntosRondaActual;
+            if (equipoBeneficiario === 2) puntuacionEquipo2 += puntosRondaActual;
+
+            roboFallido = true;
+            enPeriodoDeRobo = false;
+            console.log(`El Equipo ${equipoDueñoDelBuzzerActual} falló el robo. Los puntos acumulados se asignan al Equipo ${equipoBeneficiario}.`);
+            emitirMarcador();
+            io.emit('tablero-strike', { cantidad: 1 });
+            io.emit('robo-fallido', {
+                respuestasReveladas: respuestasReveladasEnEstaRonda,
+                totalRespuestas: cantidadDeRespuestasDeLaPreguntaActual,
+                equipoBeneficiario
+            });
+        }
+        
+        else if (datos.accion === 'liberar_buzzer' || datos.accion === 'liberar_boton') {
+            juegoBloqueado = false;
+            quienPresiono = null;
+            io.emit('buzzer-reiniciado');
+            io.emit('boton-liberado');
+        }
+        
+        else if (datos.accion === 'finalizar_ronda_puntos') {
+            if (roboFallido || (roboExitoso && respuestasReveladasEnEstaRonda !== cantidadDeRespuestasDeLaPreguntaActual)) {
+                return;
+            }
+
+            const equipoGanador = Number(datos.equipo);
+            if (equipoGanador !== 1 && equipoGanador !== 2) {
+                return;
+            }
+
+            if (equipoGanador === 1) puntuacionEquipo1 += puntosRondaActual;
+            if (equipoGanador === 2) puntuacionEquipo2 += puntosRondaActual;
+
+            emitirMarcador();
+            avanzarRonda();
+        }
+
+        else if (datos.accion === 'finalizar_ronda_sin_puntos') {
+            if (!roboFallido || respuestasReveladasEnEstaRonda !== cantidadDeRespuestasDeLaPreguntaActual) {
+                return;
+            }
+
+            avanzarRonda();
+        }
+        
+        else if (datos.accion === 'reiniciar_todo_el_juego') {
+            ejecutarReinicioCompleto();
+        }
+        
+        else if (datos.accion === 'error_strike') {
+            const cantidadStrike = Number(datos.cantidad);
+            if (!Number.isInteger(cantidadStrike) || cantidadStrike < 1 || cantidadStrike > 3) {
+                return;
+            }
+
+            console.log(`Enviando strike con cantidad: ${cantidadStrike}`);
+            io.emit('tablero-strike', { cantidad: cantidadStrike });
+
+            if (caraACaraReintentoActivo && equipoDueñoDelBuzzerActual !== null) {
+                equipoDueñoDelBuzzerActual = equipoDueñoDelBuzzerActual === 1 ? 2 : 1;
+
+                console.log(`Fallo durante el desempate. El turno cambia al Equipo ${equipoDueñoDelBuzzerActual}.`);
+                setTimeout(() => {
+                    emitirBuzzer(equipoDueñoDelBuzzerActual);
+                }, 2500);
+                return;
+            }
+
+            if (faseBuzzerInicial && esperandoRespuestaRivalCaraACara && equipoPrimerAciertoCaraACara !== null) {
+                equipoDueñoDelBuzzerActual = equipoPrimerAciertoCaraACara;
+                faseBuzzerInicial = false; // Se quita la fase de buzzer porque ya falló el primero
+                esperandoRespuestaRivalCaraACara = false;
+                equipoPrimerAciertoCaraACara = null;
+                indicePrimerAciertoCaraACara = null;
+
+                console.log(`Cara a cara resuelto por strike: continúa el Equipo ${equipoDueñoDelBuzzerActual}.`);
+                setTimeout(() => {
+                    emitirBuzzer(equipoDueñoDelBuzzerActual);
+                }, 2500);
+                return;
+            }
+
+            if (faseBuzzerInicial && esperandoRespuestaRivalCaraACara && equipoPrimerAciertoCaraACara === null) {
+                faseBuzzerInicial = false;
+                esperandoRespuestaRivalCaraACara = false;
+                equipoDueñoDelBuzzerActual = equipoDueñoDelBuzzerActual === 1 ? 2 : 1;
+                caraACaraReintentoActivo = true;
+
+                console.log(`Ambos equipos fallaron el cara a cara. El turno vuelve al Equipo ${equipoDueñoDelBuzzerActual}.`);
+                setTimeout(() => {
+                    emitirBuzzer(equipoDueñoDelBuzzerActual);
+                }, 2500);
+                return;
+            }
+
+            // Primer fallo del primer ciclo: el rival obtiene la oportunidad de responder.
+            if (faseBuzzerInicial && cantidadStrike === 1 && equipoDueñoDelBuzzerActual !== null) {
+                esperandoRespuestaRivalCaraACara = true;
+                equipoPrimerAciertoCaraACara = null;
+                indicePrimerAciertoCaraACara = null;
+
+                const equipoRival = (equipoDueñoDelBuzzerActual === 1) ? 2 : 1;
+                equipoDueñoDelBuzzerActual = equipoRival;
+
+                console.log(`¡Fallo en Buzzer Inicial! El turno del cara a cara pasa al Equipo ${equipoRival}.`);
+                setTimeout(() => {
+                    emitirBuzzer(equipoRival);
+                }, 2500);
+                return;
+            }
+            strikesActuales = cantidadStrike;
+            if (cantidadStrike === 3 && equipoDueñoDelBuzzerActual !== null) {
+                enPeriodoDeRobo = true;
+                strikesActuales = 0;
+                const equipoRival = (equipoDueñoDelBuzzerActual === 1) ? 2 : 1;
+                equipoDueñoDelBuzzerActual = equipoRival; // El rival ahora es el dueño del turno
+
+                console.log(`¡STRIKE 3! El turno de la ronda pasa al Equipo ${equipoRival} para INTENTO DE ROBO.`);
+                
+                // Le avisamos al tablero que cambie el brillo de las luces hacia el equipo rival
+                setTimeout(() => {
+                    if (!enPeriodoDeRobo) {
+                        return;
+                    }
+
+                    console.log(`¡Tiempo cumplido! Activando luces Magenta/Cyan para el Equipo ${equipoRival}.`);
+                    
+                    // Le avisamos al tablero que apague el equipo anterior y encienda al rival
+                    emitirBuzzer(equipoRival);
+                }, 3000);
+            }
+        }
+
+        else if (datos.accion === 'cambiar_pregunta') {
+            indicePreguntaActual = datos.id;
+            if (indicePreguntaActual >= 0 && indicePreguntaActual < listaDePreguntasMezcladas.length) {
+                reiniciarEstadoRonda();
+                cantidadDeRespuestasDeLaPreguntaActual = obtenerPreguntaActual().respuestas.length;
+                io.emit('cargar-pregunta-actual', crearEstadoPreguntaActual());
+            } else {
+                socket.emit('juego-terminado', { mensaje: "No hay más preguntas en ese índice." });
+            }
+        }
+
+        else if (datos.accion === 'finalizar_partida') {
+            if (rondasConcluidas.length < 1) {
+                return;
+            }
+
+            let ganador = 0; // 0 = empate
+            if (puntuacionEquipo1 > puntuacionEquipo2) ganador = 1;
+            else if (puntuacionEquipo2 > puntuacionEquipo1) ganador = 2;
+
+            console.log(`¡Partida finalizada! Resultado: Equipo 1 (${puntuacionEquipo1}) vs Equipo 2 (${puntuacionEquipo2}).`);
+
+            partidaFinalizada = true;
+            if (temporizadorNuevaPartida) clearTimeout(temporizadorNuevaPartida);
+            temporizadorNuevaPartida = setTimeout(ejecutarReinicioCompleto, SEGUNDOS_AUTO_REINICIO * 1000);
+
+            io.emit('partida-finalizada', {
+                equipo1: { ...configuracionEquipos.equipo1, puntos: puntuacionEquipo1 },
+                equipo2: { ...configuracionEquipos.equipo2, puntos: puntuacionEquipo2 },
+                ganador,
+                segundosParaReinicio: SEGUNDOS_AUTO_REINICIO
+            });
+        }
+
+        else if (datos.accion === 'nueva_partida') {
+            if (!partidaFinalizada) {
+                return;
+            }
+
+            ejecutarReinicioCompleto();
+        }
+    });
+});
+
+http.listen(3000, () => {
+    console.log('Servidor de Trivia escuchando en http://localhost:3000');
+});

@@ -1,0 +1,130 @@
+:root {
+    color: #f4f7fb;
+    background: #10202d;
+    font-family: Georgia, 'Times New Roman', serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background-color: #10202d;
+    background-image: linear-gradient(135deg, rgba(0, 255, 204, 0.12) 1px, transparent 1px), linear-gradient(45deg, rgba(255, 0, 255, 0.08) 1px, transparent 1px);
+    background-size: 28px 28px;
+}
+
+main {
+    width: min(920px, calc(100% - 32px));
+    border: 2px solid #d7b84d;
+    background: #172d3d;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+}
+
+header {
+    padding: 32px 32px 24px;
+    border-bottom: 2px solid #d7b84d;
+    text-align: center;
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+}
+
+h1 {
+    color: #f6d365;
+    font-size: clamp(2rem, 5vw, 3.75rem);
+    letter-spacing: 0;
+}
+
+header p {
+    margin-top: 10px;
+    color: #b8cad7;
+    font-family: Verdana, Geneva, sans-serif;
+}
+
+section {
+    padding: 28px 32px 32px;
+}
+
+h2 {
+    margin-bottom: 16px;
+    color: #f4f7fb;
+    font-size: 1.1rem;
+}
+
+.rutas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.ruta {
+    min-height: 112px;
+    padding: 18px;
+    border: 1px solid #537084;
+    border-radius: 4px;
+    color: #f4f7fb;
+    background: #203d50;
+    text-decoration: none;
+    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.ruta:hover,
+.ruta:focus-visible {
+    border-color: #f6d365;
+    background: #285267;
+    outline: none;
+    transform: translateY(-2px);
+}
+
+.ruta strong,
+.ruta span {
+    display: block;
+}
+
+.ruta strong {
+    font-size: 1.3rem;
+}
+
+.ruta span {
+    margin-top: 8px;
+    color: #c8d6df;
+    font-family: Verdana, Geneva, sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.tablero {
+    border-color: #d7b84d;
+    background: #31495c;
+}
+
+.equipo-1 {
+    border-color: #00c7b0;
+}
+
+.equipo-2 {
+    border-color: #e360c7;
+}
+
+@media (max-width: 640px) {
+    main {
+        width: min(100% - 20px, 560px);
+    }
+
+    header,
+    section {
+        padding: 24px 20px;
+    }
+
+    .rutas {
+        grid-template-columns: 1fr;
+    }
+}
