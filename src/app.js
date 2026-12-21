@@ -4,6 +4,8 @@ const http = require('http').createServer(app);
 const io = require('socket.io')(http);
 const fs = require('fs');
 const path = require('node:path');
+const { SerialPort } = require('serialport');
+const { ReadlineParser } = require('@serialport/parser-readline');
 
 app.use(express.static('public'));
 
@@ -121,10 +123,23 @@ function emitirMarcador() {
 }
 
 function emitirBuzzer(equipo) {
+    enviarEquipoActivoPorSerial(equipo);
     io.emit('buzzer-activado', {
         equipo: `Equipo ${equipo}`,
         caraACara: faseBuzzerInicial || caraACaraReintentoActivo
     });
+}
+
+function procesarPresionBuzzer(equipo) {
+    if (!ambosEquiposListos() || (equipo !== 1 && equipo !== 2) || juegoBloqueado || partidaFinalizada) {
+        return false;
+    }
+
+    juegoBloqueado = true;
+    quienPresiono = `Equipo ${equipo}`;
+    equipoDueñoDelBuzzerActual = equipo;
+    emitirBuzzer(equipo);
+    return true;
 }
 
 function reiniciarEstadoRonda() {
@@ -152,6 +167,7 @@ function avanzarRonda() {
     quienPresiono = null;
     io.emit('buzzer-reiniciado');
     io.emit('boton-liberado');
+    reiniciarBuzzerPorSerial();
 
     rondasConcluidas.push(indicePreguntaActual);
     indicePreguntaActual++;
@@ -227,12 +243,7 @@ io.on('connection', (socket) => {
 
     socket.on('presionar-boton', (datos) => {
         const equipo = Number(datos?.equipo);
-        if (ambosEquiposListos() && (equipo === 1 || equipo === 2) && !juegoBloqueado && !partidaFinalizada) {
-            juegoBloqueado = true;
-            quienPresiono = `Equipo ${equipo}`;
-            equipoDueñoDelBuzzerActual = equipo;
-            emitirBuzzer(equipo);
-        }
+        procesarPresionBuzzer(equipo);
     });
 
     socket.on('configurar-equipo', (datos) => {
@@ -250,6 +261,7 @@ io.on('connection', (socket) => {
             return;
         }
 
+        const ambosEquiposEstabanListos = ambosEquiposListos();
         coloresEquipos[claveEquipo] = color;
         configuracionEquipos[claveEquipo] = { nombre, avatar, listo: true };
         io.emit('colores-equipos-actualizados', coloresEquipos);
@@ -258,12 +270,19 @@ io.on('connection', (socket) => {
             coloresEquipos,
             equiposListos: ambosEquiposListos()
         });
+        if (!ambosEquiposEstabanListos && ambosEquiposListos()) {
+            io.emit('partida-iniciada');
+        }
     });
 
     socket.on('conductor-accion', (datos) => {
         console.log(`Acción activada: ${datos.accion}`);
         
-        if (datos.accion === 'respuesta_repetida') {
+        if (datos.accion === 'reproducir_vamos_a_jugar') {
+            io.emit('tablero-reproducir-vamos-a-jugar');
+        }
+
+        else if (datos.accion === 'respuesta_repetida') {
             io.emit('tablero-respuesta-repetida');
         }
 
@@ -375,6 +394,8 @@ io.on('connection', (socket) => {
             quienPresiono = null;
             io.emit('buzzer-reiniciado');
             io.emit('boton-liberado');
+            console.log('🔄 Juez presionó RESET en la web. Enviando comando al Arduino...');
+            reiniciarBuzzerPorSerial();
         }
         
         else if (datos.accion === 'finalizar_ronda_puntos') {
@@ -488,6 +509,7 @@ io.on('connection', (socket) => {
         else if (datos.accion === 'cambiar_pregunta') {
             indicePreguntaActual = datos.id;
             if (indicePreguntaActual >= 0 && indicePreguntaActual < listaDePreguntasMezcladas.length) {
+                reiniciarBuzzerPorSerial();
                 reiniciarEstadoRonda();
                 cantidadDeRespuestasDeLaPreguntaActual = obtenerPreguntaActual().respuestas.length;
                 io.emit('cargar-pregunta-actual', crearEstadoPreguntaActual());
@@ -531,4 +553,59 @@ io.on('connection', (socket) => {
 
 http.listen(3000, () => {
     console.log('Servidor de Trivia escuchando en http://localhost:3000');
+});
+
+// Configuración del puerto serie para el Arduino
+const puertoSerie = new SerialPort({ path: 'COM3', baudRate: 115200 }, (err) => {
+    if (err) {
+        console.log('❌ ERROR CRÍTICO: No se pudo abrir el puerto serie.', err.message);
+        console.log('👉 Revisa que com0com esté activo y que SimulIDE no tenga bloqueado el puerto.');
+    }
+});
+
+function reiniciarBuzzerPorSerial() {
+    puertoSerie.write('r\n', (err) => {
+        if (err) console.error('Error enviando reset al puerto serie:', err.message);
+    });
+}
+
+function enviarEquipoActivoPorSerial(equipo) {
+    puertoSerie.write(`${equipo}\n`, (err) => {
+        if (err) console.error('Error enviando el equipo activo al puerto serie:', err.message);
+    });
+}
+
+const parser = puertoSerie.pipe(new ReadlineParser({ delimiter: '\n' }));
+
+// 👇 ESTE ES EL NUEVO MENSAJE DE CONFIRMACIÓN EN TIEMPO REAL
+puertoSerie.on('open', () => {
+    console.log('✅ ¡ÉXITO! Puerto serie conectado correctamente.');
+    console.log(`📡 Node.js está escuchando activamente en el puerto: ${puertoSerie.settings.path} a ${puertoSerie.settings.baudRate} bauds.`);
+});
+
+parser.on('data', (data) => {
+    const limpia = data.trim();
+    console.log(`[Arduino]: ${limpia}`);
+
+    const coincidenciaGanador = limpia.match(/^WINNER:([12])$/);
+    if (coincidenciaGanador) {
+        const equipo = Number(coincidenciaGanador[1]);
+        if (procesarPresionBuzzer(equipo)) {
+            console.log(`📢 Servidor: ¡Ganó el Equipo ${equipo}! Notificando al juego...`);
+            io.emit('juego:ganador', { jugador: String(equipo) });
+        }
+    }
+    if (limpia.includes("SISTEMA REINICIADO")) {
+        io.emit('juego:reset');
+    }
+});
+
+io.on('connection', (socket) => {
+    console.log('💻 Un usuario se ha conectado a la interfaz web');
+
+    // Escucha cuando el juez hace clic en el botón de la página web
+    socket.on('web:reset', () => {
+        console.log('🔄 Juez presionó RESET en la web. Enviando comando al Arduino...');
+        reiniciarBuzzerPorSerial();
+    });
 });

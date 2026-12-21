@@ -55,6 +55,9 @@
             <button id="btn-revelar-restantes" onclick="revelarSiguienteOculta()" style="background: #9b59b6; color: white; width: 100%; padding: 12px; font-weight: bold; border-radius: 5px; cursor: pointer;">
                 👁️ Revelar Siguiente Respuesta Oculta
             </button>
+            <button id="btn-siguiente-sin-puntos" onclick="finalizarRondaSinPuntos()" style="background: #7f8c8d; color: white; width: 100%; margin-top: 10px; padding: 12px; font-weight: bold; border-radius: 5px; cursor: pointer; display: none;">
+                ➡️ Siguiente Ronda
+            </button>
         </div>
         
         <!-- 3. ASIGNAR PUNTOS Y AVANZAR RONDA -->
@@ -71,6 +74,13 @@
             <h3>Progreso de Rondas</h3>
             <div id="navegacion-rondas" class="contenedor-nav-rondas"></div>
         </div>
+        </div>
+
+        <div class="tarjeta">
+            <h3>Sonido del Tablero</h3>
+            <button onclick="enviarAccion('reproducir_vamos_a_jugar')" style="background: #3498db; color: white; width: 100%; padding: 12px;">
+                🔊 ¡Vamos a jugar!
+            </button>
         </div>
 
         <!-- 5. REINICIO MAESTRO -->

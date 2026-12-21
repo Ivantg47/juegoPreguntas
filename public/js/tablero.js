@@ -9,8 +9,40 @@ const AudioGame = {
             this.ctx.resume();
         }
     },
+    playMp3(nombre, fallback) {
+        const audio = new Audio(`/sound/${nombre}.mp3`);
+        let fallbackEjecutado = false;
+        const usarFallback = () => {
+            if (fallbackEjecutado) return;
+            fallbackEjecutado = true;
+            audio.removeEventListener('error', usarFallback);
+            if (fallback) fallback();
+        };
+
+        audio.preload = 'auto';
+        audio.addEventListener('error', usarFallback, { once: true });
+        audio.addEventListener('ended', () => audio.removeEventListener('error', usarFallback), { once: true });
+
+        try {
+            const reproduccion = audio.play();
+            if (reproduccion && typeof reproduccion.catch === 'function') {
+                reproduccion.catch(usarFallback);
+            }
+        } catch {
+            usarFallback();
+        }
+    },
+    playInicio() {
+        this.playMp3('inicio');
+    },
+    playVamosAJugar() {
+        this.playMp3('vamos-a-jugar-100');
+    },
     // 🔔 1. Sonido de Respuesta Correcta (Campanas / Ding armónico)
     playCorrecto() {
+        this.playMp3('correcto', () => this.playCorrectoGenerado());
+    },
+    playCorrectoGenerado() {
         this.init();
         const ahora = this.ctx.currentTime;
         
@@ -40,6 +72,9 @@ const AudioGame = {
 
     // 🚨 2. Sonido de Error / Strike (Claxon grave y estridente)
     playError() {
+        this.playMp3('incorrecto', () => this.playErrorGenerado());
+    },
+    playErrorGenerado() {
         this.init();
         const ahora = this.ctx.currentTime;
         const duracion = 0.8;
@@ -92,59 +127,37 @@ const AudioGame = {
     playRespuestaRepetida() {
         this.init();
         const ahora = this.ctx.currentTime;
-        [0, 0.34].forEach(retraso => {
-            const inicio = ahora + retraso;
-            const fin = inicio + 0.24;
-            const oscPrincipal = this.ctx.createOscillator();
-            const oscMetalico = this.ctx.createOscillator();
-            const ganancia = this.ctx.createGain();
-            const filtro = this.ctx.createBiquadFilter();
-            const filtroChispa = this.ctx.createBiquadFilter();
-            const bufferChispa = this.ctx.createBuffer(1, Math.ceil(this.ctx.sampleRate * 0.24), this.ctx.sampleRate);
-            const datosChispa = bufferChispa.getChannelData(0);
-            let semillaChispa = retraso === 0 ? 13579 : 24680;
+        const frecuencia = 60; // 60Hz imita la vibración de la corriente alterna (AC)
+        const duracion = 0.14; // Duración de cada "bzzz"
+        const intervalo = 0.22; // Tiempo entre el inicio del primer y segundo toque
 
-            for (let muestra = 0; muestra < datosChispa.length; muestra++) {
-                semillaChispa = semillaChispa * 16807 % 2147483647;
-                datosChispa[muestra] = semillaChispa / 1073741823.5 - 1;
-            }
+        [0, 1].forEach((indice) => {
+            const inicio = ahora + indice * intervalo;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
 
-            const chispa = this.ctx.createBufferSource();
-            chispa.buffer = bufferChispa;
+            // 'sawtooth' genera los armónicos ásperos típicos de una bobina vibrando
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(frecuencia, inicio);
 
-            oscPrincipal.type = 'sawtooth';
-            oscPrincipal.frequency.setValueAtTime(420, inicio);
-            oscPrincipal.frequency.linearRampToValueAtTime(360, fin);
-            oscMetalico.type = 'square';
-            oscMetalico.frequency.setValueAtTime(980, inicio);
-            oscMetalico.frequency.exponentialRampToValueAtTime(640, fin);
+            // Envolvente plana para que el zumbido tenga fuerza y corte en seco (como un relé)
+            gain.gain.setValueAtTime(0.35, inicio);
+            gain.gain.setValueAtTime(0.35, inicio + duracion - 0.01);
+            gain.gain.linearRampToValueAtTime(0.001, inicio + duracion);
 
-            filtro.type = 'lowpass';
-            filtro.frequency.setValueAtTime(3200, inicio);
-            filtro.Q.setValueAtTime(1.2, inicio);
-            filtroChispa.type = 'highpass';
-            filtroChispa.frequency.setValueAtTime(1800, inicio);
-            ganancia.gain.setValueAtTime(0.48, inicio);
-            ganancia.gain.exponentialRampToValueAtTime(0.01, fin);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
 
-            oscPrincipal.connect(filtro);
-            oscMetalico.connect(filtro);
-            filtro.connect(ganancia);
-            chispa.connect(filtroChispa);
-            filtroChispa.connect(ganancia);
-            ganancia.connect(this.ctx.destination);
-
-            oscPrincipal.start(inicio);
-            oscMetalico.start(inicio);
-            chispa.start(inicio);
-            oscPrincipal.stop(fin);
-            oscMetalico.stop(fin);
-            chispa.stop(fin);
+            osc.start(inicio);
+            osc.stop(inicio + duracion);
         });
     },
 
     // 🏆 4. Sonido de Victoria (Fanfarria ascendente)
     playVictoria() {
+        this.playMp3('triunfo', () => this.playVictoriaGenerada());
+    },
+    playVictoriaGenerada() {
         this.init();
         const ahora = this.ctx.currentTime;
         const notas = [523.25, 659.25, 783.99, 1046.50]; // Do5, Mi5, Sol5, Do6
@@ -171,6 +184,7 @@ const AudioGame = {
 function desbloquearAudioGame() {
     // Inicializa el contexto de audio
     AudioGame.init();
+    audioDesbloqueado = true;
     
     // Si el navegador lo dejó en pausa/suspendido por seguridad, lo despierta por la fuerza
     if (AudioGame.ctx && AudioGame.ctx.state === 'suspended') {
@@ -179,9 +193,58 @@ function desbloquearAudioGame() {
     
     // Oculta la pantalla de bloqueo para mostrar el tablero de juego
     document.getElementById('pantalla-inicio').style.display = 'none';
+    reproducirInicioSiPendiente();
+    if (sonidoVamosPendiente) reproducirVamosAJugar();
 }
 
 const socket = io();
+let audioDesbloqueado = false;
+let inicioPendiente = false;
+let sonidoVamosPendiente = false;
+let rondaActual = null;
+let bloqueoPantalla = null;
+let solicitudBloqueoPantalla = null;
+
+function reproducirInicioSiPendiente() {
+    if (!audioDesbloqueado || !inicioPendiente) return;
+
+    inicioPendiente = false;
+    AudioGame.playInicio();
+}
+
+function reproducirVamosAJugar() {
+    if (!audioDesbloqueado) {
+        sonidoVamosPendiente = true;
+        return;
+    }
+
+    sonidoVamosPendiente = false;
+    AudioGame.playVamosAJugar();
+}
+
+function mantenerPantallaActiva() {
+    if (!('wakeLock' in navigator) || document.visibilityState !== 'visible' || bloqueoPantalla || solicitudBloqueoPantalla) {
+        return;
+    }
+
+    solicitudBloqueoPantalla = navigator.wakeLock.request('screen')
+        .then(bloqueo => {
+            bloqueoPantalla = bloqueo;
+            bloqueo.addEventListener('release', () => {
+                if (bloqueoPantalla === bloqueo) bloqueoPantalla = null;
+            });
+        })
+        .catch(error => {
+            console.warn('No se pudo mantener la pantalla activa:', error);
+        })
+        .finally(() => {
+            solicitudBloqueoPantalla = null;
+        });
+}
+
+document.addEventListener('visibilitychange', mantenerPantallaActiva);
+mantenerPantallaActiva();
+
 // 🚀 CORRECCIÓN: Declaramos la variable marco para controlar las luces exteriores
 const marco = document.getElementById('marcoPrincipal'); 
 let intervaloCuentaNuevaPartida = null;
@@ -274,6 +337,13 @@ window.addEventListener('resize', () => requestAnimationFrame(ajustarTodasLasRes
 
 socket.on('equipos-actualizados', info => aplicarConfiguracionEquipos(info.configuracionEquipos));
 socket.on('estado-puntos-dobles', datos => actualizarIndicadorPuntosDobles(datos.multiplicador));
+
+socket.on('partida-iniciada', () => {
+    inicioPendiente = true;
+    reproducirInicioSiPendiente();
+});
+
+socket.on('tablero-reproducir-vamos-a-jugar', reproducirVamosAJugar);
 
 // 🚀 CORRECCIÓN: IDs unificadas a 'eq1' y 'eq2' para evitar errores 'null'
 socket.on('actualizar-marcador', (puntos) => {
@@ -393,6 +463,11 @@ socket.on('tablero-transferir-y-limpiar', () => {
 
 // 🚀 CORRECCIÓN: Combinamos las dos funciones duplicadas en un solo evento limpio
 socket.on('cargar-pregunta-actual', (info) => {
+    if (rondaActual !== null && info.ronda !== rondaActual && info.equiposListos) {
+        reproducirVamosAJugar();
+    }
+    rondaActual = info.ronda;
+
     // Si la pantalla de ganador estaba visible, un nuevo estado de juego significa que hubo un reinicio
     if (intervaloCuentaNuevaPartida) { clearInterval(intervaloCuentaNuevaPartida); intervaloCuentaNuevaPartida = null; }
     const capaGanadorPrevia = document.getElementById('pantallaGanador');
@@ -401,6 +476,7 @@ socket.on('cargar-pregunta-actual', (info) => {
     aplicarColoresEquipos(info.coloresEquipos);
     aplicarConfiguracionEquipos(info.configuracionEquipos);
     actualizarIndicadorPuntosDobles(info.estado?.multiplicadorPuntos);
+    
     // 1. El marcador de arriba baja a cero al cambiar de trivia o reiniciar
     const ptsRondaElemento = document.getElementById('puntosRonda');
     if(ptsRondaElemento) ptsRondaElemento.innerText = info.puntosRonda;
