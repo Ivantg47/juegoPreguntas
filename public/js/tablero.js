@@ -33,7 +33,9 @@ const AudioGame = {
         }
     },
     playInicio() {
-        this.playMp3('inicio');
+        const audio = new Audio('/sound/inicio.mp3');
+        audio.preload = 'auto';
+        return audio;
     },
     playVamosAJugar() {
         this.playMp3('vamos-a-jugar-100');
@@ -101,27 +103,50 @@ const AudioGame = {
         osc2.start(ahora); osc2.stop(ahora + duracion);
     },
 
-    // 🕹️ 3. Sonido del Pulsador / Buzzer (Timbre electrónico rápido)
-    playBuzzer() {
+    // 🕹️ 3. Sonido del Pulsador / Buzzer
+    playBuzzer(equipo) {
         this.init();
         const ahora = this.ctx.currentTime;
-        
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
+        const notas = equipo === 1 ? [440, 554] : [660, 523];
 
-        osc.type = 'square'; // Onda cuadrada tipo videojuego retro / timbre
-        osc.frequency.setValueAtTime(440, ahora);
-        // Modulación rápida para que suene intermitente (Trino)
-        osc.frequency.linearRampToValueAtTime(460, ahora + 0.1);
-        osc.frequency.linearRampToValueAtTime(440, ahora + 0.2);
+        notas.forEach((frecuencia, indice) => {
+            const inicio = ahora + indice * 0.17;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
 
-        gain.gain.setValueAtTime(0.3, ahora);
-        gain.gain.exponentialRampToValueAtTime(0.01, ahora + 0.3);
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(frecuencia, inicio);
+            gain.gain.setValueAtTime(0.001, inicio);
+            gain.gain.linearRampToValueAtTime(0.22, inicio + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.01, inicio + 0.14);
 
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(inicio);
+            osc.stop(inicio + 0.14);
+        });
+    },
 
-        osc.start(ahora); osc.stop(ahora + 0.3);
+    playPuntosAsignados() {
+        this.init();
+        const ahora = this.ctx.currentTime;
+
+        [392, 523, 659].forEach((frecuencia, indice) => {
+            const inicio = ahora + indice * 0.11;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(frecuencia, inicio);
+            gain.gain.setValueAtTime(0.001, inicio);
+            gain.gain.linearRampToValueAtTime(0.25, inicio + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.01, inicio + 0.18);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(inicio);
+            osc.stop(inicio + 0.18);
+        });
     },
 
     playRespuestaRepetida() {
@@ -182,35 +207,114 @@ const AudioGame = {
 };
 
 function desbloquearAudioGame() {
-    // Inicializa el contexto de audio
-    AudioGame.init();
-    audioDesbloqueado = true;
-    
-    // Si el navegador lo dejó en pausa/suspendido por seguridad, lo despierta por la fuerza
-    if (AudioGame.ctx && AudioGame.ctx.state === 'suspended') {
-        AudioGame.ctx.resume();
-    }
-    
-    // Oculta la pantalla de bloqueo para mostrar el tablero de juego
-    document.getElementById('pantalla-inicio').style.display = 'none';
-    reproducirInicioSiPendiente();
-    if (sonidoVamosPendiente) reproducirVamosAJugar();
+    if (window.AudioContext || window.webkitAudioContext) AudioGame.init();
+    intentarReproducirIntroduccion();
 }
 
 const socket = io();
 let audioDesbloqueado = false;
-let inicioPendiente = false;
+let inicioPendiente = null;
+let finInicioMostrado = null;
+let audioInicioActivo = null;
+let equiposListosTablero = false;
+let configuracionEquiposTablero = {};
+let introduccionBloqueadaTablero = false;
+let estadoAudioTablero = 'pendiente';
 let sonidoVamosPendiente = false;
 let rondaActual = null;
 let bloqueoPantalla = null;
 let solicitudBloqueoPantalla = null;
 
-function reproducirInicioSiPendiente() {
-    if (!audioDesbloqueado || !inicioPendiente) return;
+function actualizarPantallaEspera() {
+    const espera = document.getElementById('pantallaEspera');
+    espera.classList.toggle('visible', !equiposListosTablero || introduccionBloqueadaTablero);
+    document.getElementById('tituloEspera').textContent = equiposListosTablero ? '¡TODO LISTO PARA JUGAR!' : 'PREPARANDO EL JUEGO';
+    for (let equipo = 1; equipo <= 2; equipo++) {
+        const listo = Boolean(configuracionEquiposTablero[`equipo${equipo}`]?.listo);
+        const indicador = document.getElementById(`esperaEquipo${equipo}`);
+        indicador.textContent = `Equipo ${equipo}: ${listo ? 'listo' : 'pendiente'}`;
+        indicador.classList.toggle('listo', listo);
+    }
 
-    inicioPendiente = false;
-    AudioGame.playInicio();
+    let mensaje = 'Equipos listos';
+    if (!equiposListosTablero) mensaje = 'Esperando a ambos equipos';
+    else if (estadoAudioTablero === 'bloqueado') mensaje = 'Presiona OK para iniciar';
+    else if (estadoAudioTablero === 'error') mensaje = 'No se pudo reproducir inicio.mp3';
+    document.getElementById('mensajeEspera').textContent = mensaje;
+    const botonAudio = document.getElementById('btn-iniciar-audio');
+    botonAudio.hidden = estadoAudioTablero !== 'bloqueado' && estadoAudioTablero !== 'error';
+    botonAudio.textContent = estadoAudioTablero === 'error' ? 'REINTENTAR INICIO' : 'INICIAR JUEGO';
 }
+
+function ocultarIntroduccion() {
+    inicioPendiente = null;
+    finInicioMostrado = null;
+    introduccionBloqueadaTablero = false;
+    document.getElementById('pantallaIntro').classList.remove('visible');
+    if (audioInicioActivo) {
+        audioInicioActivo.pause();
+        audioInicioActivo = null;
+    }
+    actualizarPantallaEspera();
+}
+
+function mostrarIntroduccion(datos) {
+    if (!audioDesbloqueado || datos.finInicio <= Date.now() || finInicioMostrado === datos.finInicio) return;
+
+    finInicioMostrado = datos.finInicio;
+    const transcurrido = Math.max(0, datos.duracionMs - (datos.finInicio - Date.now()));
+    const capa = document.getElementById('pantallaIntro');
+    capa.style.setProperty('--duracion-intro', `${datos.duracionMs}ms`);
+    capa.style.setProperty('--desfase-intro', `${-transcurrido}ms`);
+    capa.classList.add('visible');
+}
+
+function intentarReproducirIntroduccion() {
+    if (!introduccionBloqueadaTablero || audioInicioActivo) return;
+    if (inicioPendiente && inicioPendiente.finInicio <= Date.now()) return;
+
+    estadoAudioTablero = 'probando';
+    actualizarPantallaEspera();
+    const audio = AudioGame.playInicio();
+    audioInicioActivo = audio;
+    if (inicioPendiente) {
+        const transcurrido = Math.max(0, inicioPendiente.duracionMs - (inicioPendiente.finInicio - Date.now()));
+        audio.addEventListener('loadedmetadata', () => {
+            if (audioInicioActivo === audio && transcurrido / 1000 < audio.duration) audio.currentTime = transcurrido / 1000;
+        }, { once: true });
+    }
+
+    const fallar = error => {
+        if (audioInicioActivo !== audio) return;
+        audio.pause();
+        audioInicioActivo = null;
+        estadoAudioTablero = error?.name === 'NotAllowedError' ? 'bloqueado' : 'error';
+        actualizarPantallaEspera();
+        document.getElementById('btn-iniciar-audio').focus();
+        if (estadoAudioTablero === 'error') console.error('No se pudo reproducir inicio.mp3:', error);
+    };
+    audio.addEventListener('error', () => fallar(audio.error), { once: true });
+    audio.addEventListener('playing', () => {
+        if (audioInicioActivo !== audio) return;
+        audioDesbloqueado = true;
+        estadoAudioTablero = 'activo';
+        actualizarPantallaEspera();
+        if (inicioPendiente) mostrarIntroduccion(inicioPendiente);
+        else socket.emit('intro-audio-iniciado');
+        if (sonidoVamosPendiente) reproducirVamosAJugar();
+    }, { once: true });
+
+    try {
+        const reproduccion = audio.play();
+        if (reproduccion && typeof reproduccion.catch === 'function') reproduccion.catch(fallar);
+    } catch (error) {
+        fallar(error);
+    }
+}
+
+socket.on('connect', () => {
+    socket.emit('tablero-listo');
+});
 
 function reproducirVamosAJugar() {
     if (!audioDesbloqueado) {
@@ -301,10 +405,27 @@ function aplicarConfiguracionEquipos(configuracion) {
     }
 }
 
-function actualizarIndicadorPuntosDobles(multiplicador) {
+function actualizarIndicadorPuntosDobles(multiplicador, anunciar = true) {
     const indicador = document.getElementById('indicadorPuntosDobles');
-    if (indicador) indicador.classList.toggle('visible', Number(multiplicador) === 2);
+    const anuncio = document.getElementById('anuncioPuntosDobles');
+    const activo = Number(multiplicador) === 2;
+    if (!activo) {
+        indicador.classList.remove('visible');
+        anuncio.classList.remove('visible');
+    } else if (!indicador.classList.contains('visible') && !anuncio.classList.contains('visible')) {
+        if (anunciar && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            anuncio.classList.add('visible');
+        } else {
+            indicador.classList.add('visible');
+        }
+    }
 }
+
+document.getElementById('anuncioPuntosDobles').addEventListener('animationend', evento => {
+    if (evento.target !== evento.currentTarget || evento.animationName !== 'anunciarPuntosDobles') return;
+    evento.currentTarget.classList.remove('visible');
+    document.getElementById('indicadorPuntosDobles').classList.add('visible');
+});
 
 function ajustarTextoRespuesta(elemento) {
     const contenedor = elemento.parentElement;
@@ -335,13 +456,30 @@ function ajustarTodasLasRespuestas() {
 
 window.addEventListener('resize', () => requestAnimationFrame(ajustarTodasLasRespuestas));
 
-socket.on('equipos-actualizados', info => aplicarConfiguracionEquipos(info.configuracionEquipos));
+socket.on('equipos-actualizados', info => {
+    aplicarConfiguracionEquipos(info.configuracionEquipos);
+    configuracionEquiposTablero = info.configuracionEquipos;
+    equiposListosTablero = Boolean(info.equiposListos);
+    introduccionBloqueadaTablero = Boolean(info.introduccionBloqueada);
+    actualizarPantallaEspera();
+});
 socket.on('estado-puntos-dobles', datos => actualizarIndicadorPuntosDobles(datos.multiplicador));
 
-socket.on('partida-iniciada', () => {
-    inicioPendiente = true;
-    reproducirInicioSiPendiente();
+socket.on('preparar-introduccion', () => {
+    introduccionBloqueadaTablero = true;
+    actualizarPantallaEspera();
+    intentarReproducirIntroduccion();
 });
+
+socket.on('partida-iniciada', datos => {
+    inicioPendiente = datos;
+    introduccionBloqueadaTablero = true;
+    actualizarPantallaEspera();
+    if (audioInicioActivo && !audioInicioActivo.paused) mostrarIntroduccion(datos);
+    else intentarReproducirIntroduccion();
+});
+
+socket.on('introduccion-finalizada', ocultarIntroduccion);
 
 socket.on('tablero-reproducir-vamos-a-jugar', reproducirVamosAJugar);
 
@@ -351,8 +489,12 @@ socket.on('actualizar-marcador', (puntos) => {
     if(document.getElementById('eq2')) document.getElementById('eq2').innerText = String(puntos.equipo2).padStart(4, '0');
 });
 
+socket.on('tablero-puntos-asignados', () => AudioGame.playPuntosAsignados());
+
 socket.on('buzzer-activado', (datos) => {
-    AudioGame.playBuzzer();
+    if (datos.pulsacion && (datos.equipo === 'Equipo 1' || datos.equipo === 'Equipo 2')) {
+        AudioGame.playBuzzer(datos.equipo === 'Equipo 1' ? 1 : 2);
+    }
     if(marco) marco.classList.remove('turno-equipo1', 'turno-equipo2');
     if(document.getElementById('eq1')) document.getElementById('eq1').classList.remove('activo');
     if(document.getElementById('eq2')) document.getElementById('eq2').classList.remove('activo');
@@ -463,9 +605,18 @@ socket.on('tablero-transferir-y-limpiar', () => {
 
 // 🚀 CORRECCIÓN: Combinamos las dos funciones duplicadas en un solo evento limpio
 socket.on('cargar-pregunta-actual', (info) => {
+    configuracionEquiposTablero = info.configuracionEquipos;
+    equiposListosTablero = Boolean(info.equiposListos);
+    introduccionBloqueadaTablero = Boolean(info.estado?.introduccionBloqueada);
+    if (!introduccionBloqueadaTablero) {
+        ocultarIntroduccion();
+        if (!equiposListosTablero) estadoAudioTablero = 'pendiente';
+    }
+    actualizarPantallaEspera();
     if (rondaActual !== null && info.ronda !== rondaActual && info.equiposListos) {
         reproducirVamosAJugar();
     }
+    if (info.ronda !== rondaActual) actualizarIndicadorPuntosDobles(1);
     rondaActual = info.ronda;
 
     // Si la pantalla de ganador estaba visible, un nuevo estado de juego significa que hubo un reinicio
@@ -475,7 +626,7 @@ socket.on('cargar-pregunta-actual', (info) => {
 
     aplicarColoresEquipos(info.coloresEquipos);
     aplicarConfiguracionEquipos(info.configuracionEquipos);
-    actualizarIndicadorPuntosDobles(info.estado?.multiplicadorPuntos);
+    actualizarIndicadorPuntosDobles(info.estado?.multiplicadorPuntos, !info.respuestasReveladas?.length);
     
     // 1. El marcador de arriba baja a cero al cambiar de trivia o reiniciar
     const ptsRondaElemento = document.getElementById('puntosRonda');

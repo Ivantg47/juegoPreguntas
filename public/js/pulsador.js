@@ -10,6 +10,7 @@ const botonConfirmar = document.getElementById('btn-confirmar-equipo');
 const paletaAvatares = document.getElementById('paleta-avatares');
 let colorEquipo = colorPredeterminado;
 let partidaBloqueada = true;
+let introduccionBloqueada = false;
 let configuracionConfirmada = false;
 let ambosEquiposListos = false;
 let colorSeleccionado = '';
@@ -107,11 +108,13 @@ function mostrarConfiguracionEquipo(configuracion, colores, equiposListos) {
         panelConfiguracion.hidden = false;
     }
 
-    boton.disabled = !ambosEquiposListos || partidaBloqueada;
+    boton.disabled = !ambosEquiposListos || partidaBloqueada || introduccionBloqueada;
     if (!configuracionConfirmada) {
         estado.innerText = 'Completa los datos de tu equipo';
     } else if (!ambosEquiposListos) {
         estado.innerText = 'Esperando al otro equipo';
+    } else if (introduccionBloqueada) {
+        estado.innerText = 'Esperando inicio de partida';
     } else if (!partidaBloqueada) {
         estado.innerText = 'Pulsador activo';
         estado.style.color = colorEquipo;
@@ -157,7 +160,7 @@ socket.on('buzzer-activado', datos => {
 
 socket.on('buzzer-reiniciado', () => {
     partidaBloqueada = false;
-    boton.disabled = !ambosEquiposListos;
+    boton.disabled = !ambosEquiposListos || introduccionBloqueada;
     boton.classList.remove('ganador');
     if (!configuracionConfirmada) {
         estado.innerText = 'Completa los datos de tu equipo';
@@ -168,13 +171,29 @@ socket.on('buzzer-reiniciado', () => {
         return;
     }
 
-    estado.innerText = 'Pulsador activo';
-    estado.style.color = colorEquipo;
+    estado.innerText = introduccionBloqueada ? 'Presentación inicial en curso' : 'Pulsador activo';
+    if (!introduccionBloqueada) estado.style.color = colorEquipo;
+});
+
+socket.on('partida-iniciada', () => {
+    introduccionBloqueada = true;
+    boton.disabled = true;
+    estado.innerText = 'Presentación inicial en curso';
+});
+
+socket.on('introduccion-finalizada', () => {
+    introduccionBloqueada = false;
+    boton.disabled = !ambosEquiposListos || partidaBloqueada;
+    if (ambosEquiposListos && !partidaBloqueada) {
+        estado.innerText = 'Pulsador activo';
+        estado.style.color = colorEquipo;
+    }
 });
 
 socket.on('colores-equipos-actualizados', actualizarPaleta);
 
 socket.on('equipos-actualizados', info => {
+    introduccionBloqueada = Boolean(info.introduccionBloqueada);
     mostrarConfiguracionEquipo(info.configuracionEquipos, info.coloresEquipos, info.equiposListos);
 });
 
@@ -182,11 +201,12 @@ socket.on('cargar-pregunta-actual', info => {
     const estadoPartida = info.estado || {};
     const esMiTurno = estadoPartida.turno === equipo;
 
+    introduccionBloqueada = Boolean(estadoPartida.introduccionBloqueada);
     partidaBloqueada = Boolean(estadoPartida.juegoBloqueado);
     mostrarConfiguracionEquipo(info.configuracionEquipos, info.coloresEquipos, info.equiposListos);
     if (!ambosEquiposListos) return;
 
-    boton.disabled = partidaBloqueada;
+    boton.disabled = partidaBloqueada || introduccionBloqueada;
     boton.classList.toggle('ganador', esMiTurno);
     if (esMiTurno) {
         estado.innerText = 'Tu turno en TV';
@@ -194,6 +214,8 @@ socket.on('cargar-pregunta-actual', info => {
     } else if (partidaBloqueada) {
         estado.innerText = 'El rival gano';
         estado.style.color = '#e74c3c';
+    } else if (introduccionBloqueada) {
+        estado.innerText = 'Presentación inicial en curso';
     } else {
         estado.innerText = 'Pulsador activo';
         estado.style.color = colorEquipo;

@@ -4,8 +4,8 @@ const http = require('http').createServer(app);
 const io = require('socket.io')(http);
 const fs = require('fs');
 const path = require('node:path');
-const { SerialPort } = require('serialport');
-const { ReadlineParser } = require('@serialport/parser-readline');
+// const { SerialPort } = require('serialport');
+// const { ReadlineParser } = require('@serialport/parser-readline');
 
 app.use(express.static('public'));
 
@@ -56,10 +56,16 @@ let equipoBeneficiarioRoboFallido = null;
 let strikesActuales = 0;
 let partidaFinalizada = false;
 let temporizadorNuevaPartida = null;
+let temporizadorIntroduccion = null;
+let introduccionPendiente = false;
+let finIntroduccion = null;
+const tablerosListos = new Set();
 const SEGUNDOS_AUTO_REINICIO = 20;
+const DURACION_INTRODUCCION_MS = 15100;
 const INTERVALO_RONDAS_DOBLES = 3;
 const COLORES_PERMITIDOS = new Set(['#00ffcc', '#ff00ff', '#ffd700', '#ff6b35', '#4caf50', '#3f8cff']);
 let rondaDobleManual = false;
+let omitirRondaDobleAutomatica = false;
 let coloresEquipos = { equipo1: null, equipo2: null };
 let configuracionEquipos = {
     equipo1: { nombre: '', avatar: '', listo: false },
@@ -75,7 +81,7 @@ function obtenerPreguntaActual() {
 }
 
 function esRondaDobleAutomatica() {
-    return (indicePreguntaActual + 1) % INTERVALO_RONDAS_DOBLES === 0;
+    return !omitirRondaDobleAutomatica && (indicePreguntaActual + 1) % INTERVALO_RONDAS_DOBLES === 0;
 }
 
 function obtenerMultiplicadorPuntos() {
@@ -88,7 +94,7 @@ function crearEstadoPreguntaActual() {
     const respuestasVisibles = Array.from(respuestasReveladas)
         .map(id => {
             const respuesta = preguntaActual.respuestas[id - 1];
-            return { id, ...respuesta, puntos: respuesta.puntos * multiplicadorPuntos };
+            return { id, ...respuesta };
         });
 
     return {
@@ -110,6 +116,8 @@ function crearEstadoPreguntaActual() {
             equipoBeneficiarioRoboFallido,
             multiplicadorPuntos,
             rondaDobleAutomatica: esRondaDobleAutomatica(),
+            introduccionBloqueada: introduccionPendiente || finIntroduccion !== null,
+            finIntroduccion,
             strikes: strikesActuales
         },
         coloresEquipos,
@@ -122,27 +130,48 @@ function emitirMarcador() {
     io.emit('actualizar-marcador', { equipo1: puntuacionEquipo1, equipo2: puntuacionEquipo2 });
 }
 
-function emitirBuzzer(equipo) {
-    enviarEquipoActivoPorSerial(equipo);
+function iniciarIntroduccionSiLista() {
+    if (!introduccionPendiente || tablerosListos.size === 0) return;
+
+    io.emit('preparar-introduccion');
+}
+
+function confirmarAudioIntroduccion(socket) {
+    if (!introduccionPendiente || !tablerosListos.has(socket.id)) return;
+
+    introduccionPendiente = false;
+    finIntroduccion = Date.now() + DURACION_INTRODUCCION_MS;
+    io.emit('partida-iniciada', { finInicio: finIntroduccion, duracionMs: DURACION_INTRODUCCION_MS });
+    temporizadorIntroduccion = setTimeout(() => {
+        finIntroduccion = null;
+        temporizadorIntroduccion = null;
+        io.emit('introduccion-finalizada');
+    }, DURACION_INTRODUCCION_MS);
+}
+
+function emitirBuzzer(equipo, pulsacion = false) {
+    // enviarEquipoActivoPorSerial(equipo);
     io.emit('buzzer-activado', {
         equipo: `Equipo ${equipo}`,
-        caraACara: faseBuzzerInicial || caraACaraReintentoActivo
+        caraACara: faseBuzzerInicial || caraACaraReintentoActivo,
+        pulsacion
     });
 }
 
 function procesarPresionBuzzer(equipo) {
-    if (!ambosEquiposListos() || (equipo !== 1 && equipo !== 2) || juegoBloqueado || partidaFinalizada) {
+    if (!ambosEquiposListos() || introduccionPendiente || finIntroduccion !== null
+        || (equipo !== 1 && equipo !== 2) || juegoBloqueado || partidaFinalizada) {
         return false;
     }
 
     juegoBloqueado = true;
     quienPresiono = `Equipo ${equipo}`;
     equipoDueñoDelBuzzerActual = equipo;
-    emitirBuzzer(equipo);
+    emitirBuzzer(equipo, true);
     return true;
 }
 
-function reiniciarEstadoRonda() {
+function reiniciarEstadoRonda(omitirAutomatica = false) {
     puntosRondaActual = 0;
     respuestasReveladas = new Set();
     respuestasReveladasEnEstaRonda = 0;
@@ -157,21 +186,23 @@ function reiniciarEstadoRonda() {
     roboExitoso = false;
     equipoBeneficiarioRoboFallido = null;
     rondaDobleManual = false;
+    omitirRondaDobleAutomatica = omitirAutomatica;
     strikesActuales = 0;
 }
 
 function avanzarRonda() {
+    const rondaAnteriorDoble = obtenerMultiplicadorPuntos() === 2;
     io.emit('tablero-transferir-y-limpiar');
 
     juegoBloqueado = false;
     quienPresiono = null;
     io.emit('buzzer-reiniciado');
     io.emit('boton-liberado');
-    reiniciarBuzzerPorSerial();
+    // reiniciarBuzzerPorSerial();
 
     rondasConcluidas.push(indicePreguntaActual);
     indicePreguntaActual++;
-    reiniciarEstadoRonda();
+    reiniciarEstadoRonda(rondaAnteriorDoble);
 
     if (indicePreguntaActual < listaDePreguntasMezcladas.length) {
         setTimeout(() => {
@@ -188,6 +219,12 @@ function ejecutarReinicioCompleto() {
         clearTimeout(temporizadorNuevaPartida);
         temporizadorNuevaPartida = null;
     }
+    if (temporizadorIntroduccion) {
+        clearTimeout(temporizadorIntroduccion);
+        temporizadorIntroduccion = null;
+    }
+    introduccionPendiente = false;
+    finIntroduccion = null;
     partidaFinalizada = false;
 
     puntuacionEquipo1 = 0;
@@ -241,6 +278,21 @@ io.on('connection', (socket) => {
     // 🚀 BLINDAJE: Enviamos tanto equipo1/equipo2 como e1/e2 para que el tablero lea los puntos correctamente
     socket.emit('actualizar-marcador', { equipo1: puntuacionEquipo1, equipo2: puntuacionEquipo2 });
 
+    socket.on('tablero-listo', () => {
+        tablerosListos.add(socket.id);
+        if (finIntroduccion !== null) {
+            socket.emit('partida-iniciada', { finInicio: finIntroduccion, duracionMs: DURACION_INTRODUCCION_MS });
+        } else if (introduccionPendiente) socket.emit('preparar-introduccion');
+    });
+
+    socket.on('intro-audio-iniciado', () => {
+        confirmarAudioIntroduccion(socket);
+    });
+
+    socket.on('disconnect', () => {
+        tablerosListos.delete(socket.id);
+    });
+
     socket.on('presionar-boton', (datos) => {
         const equipo = Number(datos?.equipo);
         procesarPresionBuzzer(equipo);
@@ -264,15 +316,15 @@ io.on('connection', (socket) => {
         const ambosEquiposEstabanListos = ambosEquiposListos();
         coloresEquipos[claveEquipo] = color;
         configuracionEquipos[claveEquipo] = { nombre, avatar, listo: true };
+        if (!ambosEquiposEstabanListos && ambosEquiposListos()) introduccionPendiente = true;
         io.emit('colores-equipos-actualizados', coloresEquipos);
         io.emit('equipos-actualizados', {
             configuracionEquipos,
             coloresEquipos,
-            equiposListos: ambosEquiposListos()
+            equiposListos: ambosEquiposListos(),
+            introduccionBloqueada: introduccionPendiente || finIntroduccion !== null
         });
-        if (!ambosEquiposEstabanListos && ambosEquiposListos()) {
-            io.emit('partida-iniciada');
-        }
+        iniciarIntroduccionSiLista();
     });
 
     socket.on('conductor-accion', (datos) => {
@@ -307,7 +359,7 @@ io.on('connection', (socket) => {
                 return;
             }
 
-            const puntosRespuesta = respuesta.puntos * obtenerMultiplicadorPuntos();
+            const puntosRespuesta = respuesta.puntos;
             respuestasReveladas.add(idRespuesta);
             respuestasReveladasEnEstaRonda++;
             if (!roboFallido && !roboExitoso) puntosRondaActual += puntosRespuesta;
@@ -394,8 +446,8 @@ io.on('connection', (socket) => {
             quienPresiono = null;
             io.emit('buzzer-reiniciado');
             io.emit('boton-liberado');
-            console.log('🔄 Juez presionó RESET en la web. Enviando comando al Arduino...');
-            reiniciarBuzzerPorSerial();
+            // console.log('🔄 Juez presionó RESET en la web. Enviando comando al Arduino...');
+            // reiniciarBuzzerPorSerial();
         }
         
         else if (datos.accion === 'finalizar_ronda_puntos') {
@@ -411,10 +463,12 @@ io.on('connection', (socket) => {
                 return;
             }
 
-            if (equipoGanador === 1) puntuacionEquipo1 += puntosRondaActual;
-            if (equipoGanador === 2) puntuacionEquipo2 += puntosRondaActual;
+            const puntosAsignados = puntosRondaActual * obtenerMultiplicadorPuntos();
+            if (equipoGanador === 1) puntuacionEquipo1 += puntosAsignados;
+            if (equipoGanador === 2) puntuacionEquipo2 += puntosAsignados;
 
             emitirMarcador();
+            if (puntosAsignados > 0) io.emit('tablero-puntos-asignados');
             avanzarRonda();
         }
         
@@ -507,10 +561,12 @@ io.on('connection', (socket) => {
         }
 
         else if (datos.accion === 'cambiar_pregunta') {
-            indicePreguntaActual = datos.id;
-            if (indicePreguntaActual >= 0 && indicePreguntaActual < listaDePreguntasMezcladas.length) {
-                reiniciarBuzzerPorSerial();
-                reiniciarEstadoRonda();
+            const nuevoIndice = datos.id;
+            if (Number.isInteger(nuevoIndice) && nuevoIndice >= 0 && nuevoIndice < listaDePreguntasMezcladas.length) {
+                const rondaAnteriorDoble = nuevoIndice !== indicePreguntaActual && obtenerMultiplicadorPuntos() === 2;
+                indicePreguntaActual = nuevoIndice;
+                // reiniciarBuzzerPorSerial();
+                reiniciarEstadoRonda(rondaAnteriorDoble);
                 cantidadDeRespuestasDeLaPreguntaActual = obtenerPreguntaActual().respuestas.length;
                 io.emit('cargar-pregunta-actual', crearEstadoPreguntaActual());
             } else {
@@ -555,6 +611,7 @@ http.listen(3000, () => {
     console.log('Servidor de Trivia escuchando en http://localhost:3000');
 });
 
+/* Integración serie desactivada temporalmente.
 // Configuración del puerto serie para el Arduino
 const puertoSerie = new SerialPort({ path: 'COM3', baudRate: 115200 }, (err) => {
     if (err) {
@@ -609,3 +666,4 @@ io.on('connection', (socket) => {
         reiniciarBuzzerPorSerial();
     });
 });
+*/

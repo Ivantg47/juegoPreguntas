@@ -33,11 +33,6 @@ function actualizarEstadoPuntosDobles(multiplicador, automatica = false) {
             ? '×2 Ronda doble automática'
             : multiplicadorPuntosActual === 2 ? '×2 Desactivar ronda doble' : '×2 Activar ronda doble';
     }
-
-    document.querySelectorAll('.col-respuesta-puntos').forEach((elemento, indice) => {
-        const puntosBase = preguntaActivaGlobal?.respuestas?.[indice]?.puntos;
-        if (Number.isFinite(puntosBase)) elemento.innerText = `(${puntosBase * multiplicadorPuntosActual} pts)`;
-    });
 }
 
 function restablecerStrikesCaraACara() {
@@ -311,7 +306,7 @@ socket.on('cargar-pregunta-actual', (info) => {
             contenedorRespuestas.innerHTML += `
                 <div class="renglon-respuesta-conductor">
                     <div class="col-respuesta-texto"><b>${idBoton}.</b> ${resp.texto}</div>
-                    <div class="col-respuesta-puntos">(${resp.puntos * multiplicadorPuntosActual} pts)</div>
+                    <div class="col-respuesta-puntos">(${resp.puntos} pts)</div>
                     <div class="col-respuesta-boton">
                         <button id="btn-revelar-${idBoton}" class="btn-revelar-tv" onclick="revelarDesdeConductor(${idBoton})">Revelar</button>
                     </div>

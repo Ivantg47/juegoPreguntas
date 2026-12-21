@@ -6,9 +6,26 @@
         <link rel="stylesheet" href="css/tablero.css" />
     </header>
     <body>
-        <!-- Pantalla bloqueo inicial -->
-        <div id="pantalla-inicio">
-            <button id="btn-iniciar-audio" onclick="desbloquearAudioGame()">ENTRAR AL TABLERO (ACTIVAR AUDIO)</button>
+        <div id="pantallaEspera" class="pantalla-espera visible" role="status" aria-live="polite">
+            <h1 id="tituloEspera">PREPARANDO EL JUEGO</h1>
+            <p id="mensajeEspera">Esperando a ambos equipos</p>
+            <div class="espera-requisitos">
+                <div id="esperaEquipo1">Equipo 1: pendiente</div>
+                <div id="esperaEquipo2">Equipo 2: pendiente</div>
+            </div>
+            <button id="btn-iniciar-audio" onclick="desbloquearAudioGame()" hidden>INICIAR JUEGO</button>
+        </div>
+        <div id="pantallaIntro" class="pantalla-intro" role="status" aria-live="polite">
+            <div class="intro-halo"></div>
+            <div class="intro-contenido">
+                <div class="intro-titulo">¡BIENVENIDOS!</div>
+                <div class="intro-subtitulo">PREPAREN SUS PULSADORES</div>
+                <div class="intro-cierre">¡A JUGAR!</div>
+                <div class="intro-progreso"><div class="intro-barra"></div></div>
+            </div>
+        </div>
+        <div id="anuncioPuntosDobles" class="anuncio-puntos-dobles" role="status" aria-live="polite">
+            <div class="anuncio-puntos-dobles-texto">¡RONDA DOBLE!<span>PUNTOS ×2</span></div>
         </div>
         <div class="capa-strike-pantalla" id="pantallaStrike">
             <div class="x-gigante" id="x1">X</div>
