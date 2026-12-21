@@ -21,6 +21,7 @@
             </div>
             <button onclick="enviarAccion('liberar_buzzer')" style="background: #e67e22; color: white; width: 100%; margin-top: 10px; padding: 10px;">🔄 Desbloquear Pulsadores (Buzzer)</button>
             <button onclick="enviarAccion('respuesta_repetida')" style="background: #f1c40f; color: #111; width: 100%; margin-top: 10px; padding: 10px; font-weight: bold;">🔁 Respuesta ya mencionada</button>
+            <button id="btn-puntos-dobles" onclick="enviarAccion('alternar_puntos_dobles')" style="background: #2980b9; color: white; width: 100%; margin-top: 10px; padding: 10px; font-weight: bold;">×2 Activar ronda doble</button>
         </div>
 
         <div class="tarjeta" style="background: #15222c; border-color: #2a3f50; text-align: center;">
@@ -53,9 +54,6 @@
             <!-- Botón dinámico para descubrir lo que faltó una por una -->
             <button id="btn-revelar-restantes" onclick="revelarSiguienteOculta()" style="background: #9b59b6; color: white; width: 100%; padding: 12px; font-weight: bold; border-radius: 5px; cursor: pointer;">
                 👁️ Revelar Siguiente Respuesta Oculta
-            </button>
-            <button id="btn-siguiente-sin-puntos" onclick="finalizarRondaSinPuntos()" style="background: #7f8c8d; color: white; width: 100%; margin-top: 10px; padding: 12px; font-weight: bold; border-radius: 5px; cursor: pointer; display: none;">
-                ➡️ Siguiente Ronda
             </button>
         </div>
         

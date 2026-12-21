@@ -50,11 +50,14 @@ let indicePrimerAciertoCaraACara = null;
 let caraACaraReintentoActivo = false;
 let roboFallido = false;
 let roboExitoso = false;
+let equipoBeneficiarioRoboFallido = null;
 let strikesActuales = 0;
 let partidaFinalizada = false;
 let temporizadorNuevaPartida = null;
 const SEGUNDOS_AUTO_REINICIO = 20;
+const INTERVALO_RONDAS_DOBLES = 3;
 const COLORES_PERMITIDOS = new Set(['#00ffcc', '#ff00ff', '#ffd700', '#ff6b35', '#4caf50', '#3f8cff']);
+let rondaDobleManual = false;
 let coloresEquipos = { equipo1: null, equipo2: null };
 let configuracionEquipos = {
     equipo1: { nombre: '', avatar: '', listo: false },
@@ -69,10 +72,22 @@ function obtenerPreguntaActual() {
     return listaDePreguntasMezcladas[indicePreguntaActual];
 }
 
+function esRondaDobleAutomatica() {
+    return (indicePreguntaActual + 1) % INTERVALO_RONDAS_DOBLES === 0;
+}
+
+function obtenerMultiplicadorPuntos() {
+    return rondaDobleManual || esRondaDobleAutomatica() ? 2 : 1;
+}
+
 function crearEstadoPreguntaActual() {
     const preguntaActual = obtenerPreguntaActual();
+    const multiplicadorPuntos = obtenerMultiplicadorPuntos();
     const respuestasVisibles = Array.from(respuestasReveladas)
-        .map(id => ({ id, ...preguntaActual.respuestas[id - 1] }));
+        .map(id => {
+            const respuesta = preguntaActual.respuestas[id - 1];
+            return { id, ...respuesta, puntos: respuesta.puntos * multiplicadorPuntos };
+        });
 
     return {
         numero: indicePreguntaActual,
@@ -90,6 +105,9 @@ function crearEstadoPreguntaActual() {
             enPeriodoDeRobo,
             roboFallido,
             roboExitoso,
+            equipoBeneficiarioRoboFallido,
+            multiplicadorPuntos,
+            rondaDobleAutomatica: esRondaDobleAutomatica(),
             strikes: strikesActuales
         },
         coloresEquipos,
@@ -122,6 +140,8 @@ function reiniciarEstadoRonda() {
     caraACaraReintentoActivo = false;
     roboFallido = false;
     roboExitoso = false;
+    equipoBeneficiarioRoboFallido = null;
+    rondaDobleManual = false;
     strikesActuales = 0;
 }
 
@@ -247,6 +267,18 @@ io.on('connection', (socket) => {
             io.emit('tablero-respuesta-repetida');
         }
 
+        else if (datos.accion === 'alternar_puntos_dobles') {
+            if (respuestasReveladasEnEstaRonda > 0 || esRondaDobleAutomatica()) {
+                return;
+            }
+
+            rondaDobleManual = !rondaDobleManual;
+            io.emit('estado-puntos-dobles', {
+                multiplicador: obtenerMultiplicadorPuntos(),
+                automatica: false
+            });
+        }
+
         else if (datos.accion === 'revelar_respuesta') {
             const idRespuesta = Number(datos.id);
             const preguntaActual = obtenerPreguntaActual();
@@ -256,15 +288,16 @@ io.on('connection', (socket) => {
                 return;
             }
 
+            const puntosRespuesta = respuesta.puntos * obtenerMultiplicadorPuntos();
             respuestasReveladas.add(idRespuesta);
             respuestasReveladasEnEstaRonda++;
-            if (!roboFallido && !roboExitoso) puntosRondaActual += respuesta.puntos;
+            if (!roboFallido && !roboExitoso) puntosRondaActual += puntosRespuesta;
             console.log(`Revelando respuesta ${idRespuesta}: ${respuesta.texto}`);
 
             io.emit('tablero-revelar', {
                 id: idRespuesta,
                 texto: respuesta.texto,
-                puntos: respuesta.puntos,
+                puntos: puntosRespuesta,
                 puntosRonda: puntosRondaActual,
                 respuestasReveladas: respuestasReveladasEnEstaRonda,
                 totalRespuestas: preguntaActual.respuestas.length
@@ -324,13 +357,11 @@ io.on('connection', (socket) => {
             }
 
             const equipoBeneficiario = equipoDueñoDelBuzzerActual === 1 ? 2 : 1;
-            if (equipoBeneficiario === 1) puntuacionEquipo1 += puntosRondaActual;
-            if (equipoBeneficiario === 2) puntuacionEquipo2 += puntosRondaActual;
 
             roboFallido = true;
             enPeriodoDeRobo = false;
-            console.log(`El Equipo ${equipoDueñoDelBuzzerActual} falló el robo. Los puntos acumulados se asignan al Equipo ${equipoBeneficiario}.`);
-            emitirMarcador();
+            equipoBeneficiarioRoboFallido = equipoBeneficiario;
+            console.log(`El Equipo ${equipoDueñoDelBuzzerActual} falló el robo. La asignación al Equipo ${equipoBeneficiario} queda pendiente.`);
             io.emit('tablero-strike', { cantidad: 1 });
             io.emit('robo-fallido', {
                 respuestasReveladas: respuestasReveladasEnEstaRonda,
@@ -347,12 +378,15 @@ io.on('connection', (socket) => {
         }
         
         else if (datos.accion === 'finalizar_ronda_puntos') {
-            if (roboFallido || (roboExitoso && respuestasReveladasEnEstaRonda !== cantidadDeRespuestasDeLaPreguntaActual)) {
-                return;
-            }
-
             const equipoGanador = Number(datos.equipo);
             if (equipoGanador !== 1 && equipoGanador !== 2) {
+                return;
+            }
+            if (roboExitoso && respuestasReveladasEnEstaRonda !== cantidadDeRespuestasDeLaPreguntaActual) {
+                return;
+            }
+            if (roboFallido && (respuestasReveladasEnEstaRonda !== cantidadDeRespuestasDeLaPreguntaActual
+                || equipoGanador !== equipoBeneficiarioRoboFallido)) {
                 return;
             }
 
@@ -360,14 +394,6 @@ io.on('connection', (socket) => {
             if (equipoGanador === 2) puntuacionEquipo2 += puntosRondaActual;
 
             emitirMarcador();
-            avanzarRonda();
-        }
-
-        else if (datos.accion === 'finalizar_ronda_sin_puntos') {
-            if (!roboFallido || respuestasReveladasEnEstaRonda !== cantidadDeRespuestasDeLaPreguntaActual) {
-                return;
-            }
-
             avanzarRonda();
         }
         

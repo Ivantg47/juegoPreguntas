@@ -17,7 +17,28 @@ let caraACaraActiva = false;
 let procesandoStrikeCaraACara = false;
 let roboFallidoActivo = false;
 let roboExitosoActivo = false;
+let equipoBeneficiarioRoboFallido = null;
+let multiplicadorPuntosActual = 1;
+let rondaDobleAutomatica = false;
 let intervaloCuentaRegresivaNuevaPartida = null;
+
+function actualizarEstadoPuntosDobles(multiplicador, automatica = false) {
+    multiplicadorPuntosActual = Number(multiplicador) === 2 ? 2 : 1;
+    rondaDobleAutomatica = Boolean(automatica);
+    const boton = document.getElementById('btn-puntos-dobles');
+    if (boton) {
+        boton.disabled = rondaDobleAutomatica || respuestasDescubiertasActuales > 0;
+        boton.style.background = multiplicadorPuntosActual === 2 ? '#c0392b' : '#2980b9';
+        boton.innerText = rondaDobleAutomatica
+            ? '×2 Ronda doble automática'
+            : multiplicadorPuntosActual === 2 ? '×2 Desactivar ronda doble' : '×2 Activar ronda doble';
+    }
+
+    document.querySelectorAll('.col-respuesta-puntos').forEach((elemento, indice) => {
+        const puntosBase = preguntaActivaGlobal?.respuestas?.[indice]?.puntos;
+        if (Number.isFinite(puntosBase)) elemento.innerText = `(${puntosBase * multiplicadorPuntosActual} pts)`;
+    });
+}
 
 function restablecerStrikesCaraACara() {
     strikeActualDeLaRonda = 1;
@@ -95,9 +116,15 @@ function bloquearBotonesRevelarPorStrike(bloquear) {
 
 function habilitarReveladoTrasRobo() {
     bloquearBotonesRevelarPorStrike(true);
+    document.querySelectorAll('button').forEach(boton => {
+        boton.disabled = true;
+    });
+
     const btnRevelarOcultas = document.getElementById('btn-revelar-restantes');
     if (btnRevelarOcultas) {
-        btnRevelarOcultas.style.display = respuestasDescubiertasActuales < totalRespuestasDeLaTrivia ? 'block' : 'none';
+        const quedanRespuestas = respuestasDescubiertasActuales < totalRespuestasDeLaTrivia;
+        btnRevelarOcultas.style.display = quedanRespuestas ? 'block' : 'none';
+        btnRevelarOcultas.disabled = !quedanRespuestas;
     }
 }
 
@@ -160,19 +187,12 @@ function finalizarRondaYAsignar(numeroEquipo) {
     socket.emit('conductor-accion', { accion: 'finalizar_ronda_puntos', equipo: numeroEquipo });
 }
 
-function finalizarRondaSinPuntos() {
-    limpiarTemporizadorStrike();
-    socket.emit('conductor-accion', { accion: 'finalizar_ronda_sin_puntos' });
-}
-
-function actualizarCierreSinPuntos() {
+function actualizarCierreRoboFallido() {
     if (!roboFallidoActivo || respuestasDescubiertasActuales !== totalRespuestasDeLaTrivia) return;
 
     const btnRevelarOcultas = document.getElementById('btn-revelar-restantes');
     if (btnRevelarOcultas) btnRevelarOcultas.style.display = 'none';
-
-    const btnSiguiente = document.getElementById('btn-siguiente-sin-puntos');
-    if (btnSiguiente) btnSiguiente.style.display = 'block';
+    activarBotonAsignacionEspecifico(equipoBeneficiarioRoboFallido);
 }
 
 function actualizarCierreRoboExitoso() {
@@ -255,12 +275,18 @@ socket.on('cargar-pregunta-actual', (info) => {
     procesandoStrikeCaraACara = false;
     roboFallidoActivo = Boolean(estado.roboFallido);
     roboExitosoActivo = Boolean(estado.roboExitoso);
+    equipoBeneficiarioRoboFallido = Number(estado.equipoBeneficiarioRoboFallido) || null;
+    multiplicadorPuntosActual = Number(estado.multiplicadorPuntos) === 2 ? 2 : 1;
+    rondaDobleAutomatica = Boolean(estado.rondaDobleAutomatica);
     caraACaraReiniciado = false;
+
+    document.querySelectorAll('button').forEach(boton => {
+        boton.disabled = false;
+    });
 
     // 🚀 BLINDAJE 1: Ocultar y deshabilitar controles al arrancar una ronda nueva
     if(document.getElementById('btn-fallo-robo')) document.getElementById('btn-fallo-robo').style.display = 'none';
     if(document.getElementById('btn-revelar-restantes')) document.getElementById('btn-revelar-restantes').style.display = 'none';
-    if(document.getElementById('btn-siguiente-sin-puntos')) document.getElementById('btn-siguiente-sin-puntos').style.display = 'none';
     
     // Deshabilitar botones de asignación de puntos por defecto
     document.querySelectorAll('.btn-cierre').forEach(btn => btn.disabled = true);
@@ -285,7 +311,7 @@ socket.on('cargar-pregunta-actual', (info) => {
             contenedorRespuestas.innerHTML += `
                 <div class="renglon-respuesta-conductor">
                     <div class="col-respuesta-texto"><b>${idBoton}.</b> ${resp.texto}</div>
-                    <div class="col-respuesta-puntos">(${resp.puntos} pts)</div>
+                    <div class="col-respuesta-puntos">(${resp.puntos * multiplicadorPuntosActual} pts)</div>
                     <div class="col-respuesta-boton">
                         <button id="btn-revelar-${idBoton}" class="btn-revelar-tv" onclick="revelarDesdeConductor(${idBoton})">Revelar</button>
                     </div>
@@ -307,7 +333,7 @@ socket.on('cargar-pregunta-actual', (info) => {
     if (roboFallidoActivo) {
         document.querySelectorAll('.btn-cierre').forEach(btn => btn.disabled = true);
         habilitarReveladoTrasRobo();
-        actualizarCierreSinPuntos();
+        actualizarCierreRoboFallido();
     } else if (roboExitosoActivo) {
         habilitarReveladoTrasRobo();
         actualizarCierreRoboExitoso();
@@ -350,6 +376,14 @@ socket.on('cargar-pregunta-actual', (info) => {
 
             contenedorNav.innerHTML += `<button onclick="cambiarTriviaGlobal(${i})" style="${estiloBoton}" ${estaBloqueada ? 'disabled' : ''}>Ronda ${i + 1}</button>`;
         }
+    }
+
+    actualizarEstadoPuntosDobles(multiplicadorPuntosActual, rondaDobleAutomatica);
+
+    if (roboFallidoActivo || roboExitosoActivo) {
+        habilitarReveladoTrasRobo();
+        actualizarCierreRoboFallido();
+        actualizarCierreRoboExitoso();
     }
 });
 
@@ -401,6 +435,7 @@ socket.on('cara-a-cara-finalizado', () => {
 socket.on('robo-fallido', (datos) => {
     roboFallidoActivo = true;
     banderaRoboActivo = false;
+    equipoBeneficiarioRoboFallido = Number(datos.equipoBeneficiario) || null;
     respuestasDescubiertasActuales = datos.respuestasReveladas;
     totalRespuestasDeLaTrivia = datos.totalRespuestas;
 
@@ -413,7 +448,11 @@ socket.on('robo-fallido', (datos) => {
     if (botonStrikeRobo) botonStrikeRobo.disabled = true;
 
     document.querySelectorAll('.btn-cierre').forEach(btn => btn.disabled = true);
-    actualizarCierreSinPuntos();
+    actualizarCierreRoboFallido();
+});
+
+socket.on('estado-puntos-dobles', datos => {
+    actualizarEstadoPuntosDobles(datos.multiplicador, datos.automatica);
 });
 
 function revelarDesdeConductor(id) {
@@ -423,6 +462,8 @@ function revelarDesdeConductor(id) {
 socket.on('tablero-revelar', (datos) => {
     respuestasDescubiertasActuales = datos.respuestasReveladas;
     totalRespuestasDeLaTrivia = datos.totalRespuestas;
+    const btnPuntosDobles = document.getElementById('btn-puntos-dobles');
+    if (btnPuntosDobles) btnPuntosDobles.disabled = true;
     
     const botonPresionado = document.getElementById(`btn-revelar-${datos.id}`);
     if (botonPresionado) {
@@ -452,7 +493,7 @@ socket.on('tablero-revelar', (datos) => {
         iniciarTemporizadorStrike();
     }
 
-    actualizarCierreSinPuntos();
+    actualizarCierreRoboFallido();
     actualizarCierreRoboExitoso();
     verificarSiTableroEstaCompleto();
 });

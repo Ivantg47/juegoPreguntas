@@ -92,18 +92,54 @@ const AudioGame = {
     playRespuestaRepetida() {
         this.init();
         const ahora = this.ctx.currentTime;
-        [420, 300].forEach((frecuencia, indice) => {
-            const inicio = ahora + indice * 0.22;
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(frecuencia, inicio);
-            gain.gain.setValueAtTime(0.35, inicio);
-            gain.gain.exponentialRampToValueAtTime(0.01, inicio + 0.16);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(inicio);
-            osc.stop(inicio + 0.16);
+        [0, 0.34].forEach(retraso => {
+            const inicio = ahora + retraso;
+            const fin = inicio + 0.24;
+            const oscPrincipal = this.ctx.createOscillator();
+            const oscMetalico = this.ctx.createOscillator();
+            const ganancia = this.ctx.createGain();
+            const filtro = this.ctx.createBiquadFilter();
+            const filtroChispa = this.ctx.createBiquadFilter();
+            const bufferChispa = this.ctx.createBuffer(1, Math.ceil(this.ctx.sampleRate * 0.24), this.ctx.sampleRate);
+            const datosChispa = bufferChispa.getChannelData(0);
+            let semillaChispa = retraso === 0 ? 13579 : 24680;
+
+            for (let muestra = 0; muestra < datosChispa.length; muestra++) {
+                semillaChispa = semillaChispa * 16807 % 2147483647;
+                datosChispa[muestra] = semillaChispa / 1073741823.5 - 1;
+            }
+
+            const chispa = this.ctx.createBufferSource();
+            chispa.buffer = bufferChispa;
+
+            oscPrincipal.type = 'sawtooth';
+            oscPrincipal.frequency.setValueAtTime(420, inicio);
+            oscPrincipal.frequency.linearRampToValueAtTime(360, fin);
+            oscMetalico.type = 'square';
+            oscMetalico.frequency.setValueAtTime(980, inicio);
+            oscMetalico.frequency.exponentialRampToValueAtTime(640, fin);
+
+            filtro.type = 'lowpass';
+            filtro.frequency.setValueAtTime(3200, inicio);
+            filtro.Q.setValueAtTime(1.2, inicio);
+            filtroChispa.type = 'highpass';
+            filtroChispa.frequency.setValueAtTime(1800, inicio);
+            ganancia.gain.setValueAtTime(0.48, inicio);
+            ganancia.gain.exponentialRampToValueAtTime(0.01, fin);
+
+            oscPrincipal.connect(filtro);
+            oscMetalico.connect(filtro);
+            filtro.connect(ganancia);
+            chispa.connect(filtroChispa);
+            filtroChispa.connect(ganancia);
+            ganancia.connect(this.ctx.destination);
+
+            oscPrincipal.start(inicio);
+            oscMetalico.start(inicio);
+            chispa.start(inicio);
+            oscPrincipal.stop(fin);
+            oscMetalico.stop(fin);
+            chispa.stop(fin);
         });
     },
 
@@ -202,6 +238,11 @@ function aplicarConfiguracionEquipos(configuracion) {
     }
 }
 
+function actualizarIndicadorPuntosDobles(multiplicador) {
+    const indicador = document.getElementById('indicadorPuntosDobles');
+    if (indicador) indicador.classList.toggle('visible', Number(multiplicador) === 2);
+}
+
 function ajustarTextoRespuesta(elemento) {
     const contenedor = elemento.parentElement;
     const fila = elemento.closest('.fila-respuesta');
@@ -219,6 +260,10 @@ function ajustarTextoRespuesta(elemento) {
         tamañoAjustado--;
         elemento.style.fontSize = `${tamañoAjustado}px`;
     }
+
+    const rangoTexto = document.createRange();
+    rangoTexto.selectNodeContents(elemento);
+    elemento.classList.toggle('una-linea', rangoTexto.getClientRects().length === 1);
 }
 
 function ajustarTodasLasRespuestas() {
@@ -228,6 +273,7 @@ function ajustarTodasLasRespuestas() {
 window.addEventListener('resize', () => requestAnimationFrame(ajustarTodasLasRespuestas));
 
 socket.on('equipos-actualizados', info => aplicarConfiguracionEquipos(info.configuracionEquipos));
+socket.on('estado-puntos-dobles', datos => actualizarIndicadorPuntosDobles(datos.multiplicador));
 
 // 🚀 CORRECCIÓN: IDs unificadas a 'eq1' y 'eq2' para evitar errores 'null'
 socket.on('actualizar-marcador', (puntos) => {
@@ -354,6 +400,7 @@ socket.on('cargar-pregunta-actual', (info) => {
 
     aplicarColoresEquipos(info.coloresEquipos);
     aplicarConfiguracionEquipos(info.configuracionEquipos);
+    actualizarIndicadorPuntosDobles(info.estado?.multiplicadorPuntos);
     // 1. El marcador de arriba baja a cero al cambiar de trivia o reiniciar
     const ptsRondaElemento = document.getElementById('puntosRonda');
     if(ptsRondaElemento) ptsRondaElemento.innerText = info.puntosRonda;
