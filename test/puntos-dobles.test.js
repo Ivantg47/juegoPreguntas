@@ -13,6 +13,9 @@ const preguntas = Array.from({ length: 6 }, (_, indice) => ({
 function crearPartida() {
     const eventos = [];
     const manejadores = {};
+    const rutas = {};
+    const puertosSerie = [];
+    const comandosSerie = [];
     const temporizadores = new Map();
     let siguienteTemporizador = 0;
     const socket = {
@@ -24,12 +27,28 @@ function crearPartida() {
         on(evento, manejador) { if (evento === 'connection') manejador(socket); },
         emit(evento, datos) { eventos.push({ evento, datos }); }
     };
-    const express = () => ({ use() {}, get() {} });
+    const express = () => ({
+        use() {},
+        get(ruta, manejador) { rutas[ruta] = manejador; }
+    });
     express.static = () => {};
     class SerialPort {
-        write(_mensaje, callback) { callback(); }
+        constructor(settings, callback) {
+            this.settings = settings;
+            this.isOpen = false;
+            this.manejadores = {};
+            puertosSerie.push(this);
+            if (callback) callback(null);
+        }
+        write(mensaje, callback) {
+            comandosSerie.push(mensaje);
+            if (callback) callback(null);
+        }
         pipe() { return { on() {} }; }
-        on() {}
+        on(evento, manejador) {
+            this.manejadores[evento] = manejador;
+            return this;
+        }
     }
 
     const dependencias = {
@@ -50,7 +69,7 @@ function crearPartida() {
         __dirname: path.join(__dirname, '..', 'src'),
         console: { log() {}, error() {} },
         setTimeout: (callback, duracion) => {
-            if (duracion !== 15100) {
+            if (duracion < 10000) {
                 callback();
                 return 0;
             }
@@ -64,9 +83,23 @@ function crearPartida() {
 
     return {
         accion: (accion, datos = {}) => manejadores['conductor-accion']({ accion, ...datos }),
+        estadoLeds: () => {
+            let respuesta;
+            rutas['/estado-led']({}, {
+                type() { return this; },
+                send(valor) { respuesta = valor; }
+            });
+            return respuesta;
+        },
         configurar: (equipo, color) => manejadores['configurar-equipo']({
             equipo, nombre: `Equipo ${equipo}`, avatar: 'avatar.png', color
         }),
+        abrirPuertoSerie: () => {
+            const puerto = puertosSerie[0];
+            puerto.isOpen = true;
+            puerto.manejadores.open();
+        },
+        comandosSerie: () => comandosSerie,
         presionar: equipo => manejadores['presionar-boton']({ equipo }),
         serial: equipo => vm.runInContext(`procesarPresionBuzzer(${equipo})`, contexto),
         tableroListo: () => manejadores['tablero-listo'](),
@@ -82,6 +115,48 @@ function crearPartida() {
         ultimo: evento => eventos.filter(entrada => entrada.evento === evento).at(-1).datos
     };
 }
+
+test('serial sincroniza los LEDs en espera, intro, inicio y reinicio', () => {
+    const partida = crearPartida();
+    partida.abrirPuertoSerie();
+    assert.equal(partida.comandosSerie().at(-1), 'D\n');
+
+    partida.configurar(1, '#00ffcc');
+    assert.equal(partida.comandosSerie().at(-1), 'C\n');
+    partida.configurar(2, '#ff00ff');
+    assert.equal(partida.comandosSerie().at(-1), 'D\n');
+
+    partida.tableroListo();
+    partida.confirmarAudio();
+    partida.completarIntroduccion();
+    assert.equal(partida.comandosSerie().at(-1), 'A\n');
+
+    partida.accion('reiniciar_todo_el_juego');
+    assert.equal(partida.comandosSerie().at(-1), 'D\n');
+});
+
+test('el estado de LEDs refleja equipos pendientes, presentación, juego y finalización', () => {
+    const partida = crearPartida();
+    assert.equal(partida.estadoLeds(), '1,2');
+
+    partida.configurar(1, '#00ffcc');
+    assert.equal(partida.estadoLeds(), '2');
+    partida.configurar(2, '#ff00ff');
+    assert.equal(partida.estadoLeds(), '1,2');
+
+    partida.tableroListo();
+    partida.confirmarAudio();
+    assert.equal(partida.estadoLeds(), '1,2');
+    partida.completarIntroduccion();
+    assert.equal(partida.estadoLeds(), '0');
+
+    partida.accion('finalizar_ronda_puntos', { equipo: 1 });
+    partida.accion('finalizar_partida');
+    assert.equal(partida.estadoLeds(), '0');
+
+    partida.accion('nueva_partida');
+    assert.equal(partida.estadoLeds(), '1,2');
+});
 
 test('solo inicia tras confirmar el audio y bloquea ambos tipos de pulsador durante 15.1 segundos', () => {
     const partida = crearPartida();
