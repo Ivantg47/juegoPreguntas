@@ -180,7 +180,7 @@ const AudioGame = {
 
     // 🏆 4. Sonido de Victoria (Fanfarria ascendente)
     playVictoria() {
-        this.playMp3('triunfo', () => this.playVictoriaGenerada());
+        this.playMp3('victoria', () => this.playVictoriaGenerada());
     },
     playVictoriaGenerada() {
         this.init();
@@ -225,6 +225,11 @@ let sonidoVamosPendiente = false;
 let rondaActual = null;
 let bloqueoPantalla = null;
 let solicitudBloqueoPantalla = null;
+let temporizadorResultadoFinal = null;
+let resultadoFinalPendiente = null;
+let finDeJuegoHasta = 0;
+const DURACION_MENSAJE_FIN_JUEGO_MS = 1000;
+const DURACION_AUDIO_VICTORIA_MS = 5000;
 
 function actualizarPantallaEspera() {
     const espera = document.getElementById('pantallaEspera');
@@ -374,6 +379,7 @@ mantenerPantallaActiva();
 // 🚀 CORRECCIÓN: Declaramos la variable marco para controlar las luces exteriores
 const marco = document.getElementById('marcoPrincipal'); 
 let intervaloCuentaNuevaPartida = null;
+let temporizadorCuentaNuevaPartida = null;
 
 function aplicarColoresEquipos(colores) {
     const colorEquipo1 = colores?.equipo1 || '#00ffcc';
@@ -673,6 +679,11 @@ socket.on('cargar-pregunta-actual', (info) => {
 
     // Si la pantalla de ganador estaba visible, un nuevo estado de juego significa que hubo un reinicio
     if (intervaloCuentaNuevaPartida) { clearInterval(intervaloCuentaNuevaPartida); intervaloCuentaNuevaPartida = null; }
+    if (temporizadorCuentaNuevaPartida) { clearTimeout(temporizadorCuentaNuevaPartida); temporizadorCuentaNuevaPartida = null; }
+    if (temporizadorResultadoFinal) { clearTimeout(temporizadorResultadoFinal); temporizadorResultadoFinal = null; }
+    resultadoFinalPendiente = null;
+    finDeJuegoHasta = 0;
+    document.getElementById('pantallaFinJuego').hidden = true;
     document.getElementById('pantallaGanador').hidden = true;
     document.getElementById('confetiContenedor').replaceChildren();
 
@@ -757,33 +768,85 @@ function lanzarConfeti() {
     }
 }
 
-socket.on('partida-finalizada', (datos) => {
+socket.on('fin-de-juego', () => {
+    if (intervaloCuentaNuevaPartida) {
+        clearInterval(intervaloCuentaNuevaPartida);
+        intervaloCuentaNuevaPartida = null;
+    }
+    if (temporizadorCuentaNuevaPartida) {
+        clearTimeout(temporizadorCuentaNuevaPartida);
+        temporizadorCuentaNuevaPartida = null;
+    }
+    if (temporizadorResultadoFinal) {
+        clearTimeout(temporizadorResultadoFinal);
+        temporizadorResultadoFinal = null;
+    }
+    resultadoFinalPendiente = null;
+    finDeJuegoHasta = Date.now() + DURACION_MENSAJE_FIN_JUEGO_MS;
+    document.getElementById('pantallaGanador').hidden = true;
+    document.getElementById('pantallaFinJuego').hidden = false;
+});
+
+function mostrarResultadoFinal(datos) {
     AudioGame.playVictoria();
 
     const capaGanador = document.getElementById('pantallaGanador');
-    const empate = datos.ganador === 0;
-    capaGanador.style.setProperty('--acento-final', empate ? '#ffd700' : `var(--color-equipo-${datos.ganador})`);
+    const puntosEquipo1 = Number(datos.equipo1.puntos);
+    const puntosEquipo2 = Number(datos.equipo2.puntos);
+    const empate = puntosEquipo1 === puntosEquipo2;
+    const ganador = empate ? 0 : puntosEquipo1 > puntosEquipo2 ? 1 : 2;
+    capaGanador.style.setProperty('--acento-final', empate ? '#ffd700' : `var(--color-equipo-${ganador})`);
     document.getElementById('emblemaFinal').textContent = empate ? '🤝' : '🏆';
-    document.getElementById('tituloGanador').textContent = empate ? '¡Empate!' : `¡Victoria de ${datos[`equipo${datos.ganador}`].nombre}!`;
-    document.getElementById('marcadorFinal').replaceChildren(
-        crearTarjetaResultado(datos.equipo1, 1, datos.ganador),
-        crearTarjetaResultado(datos.equipo2, 2, datos.ganador)
-    );
+    document.getElementById('tituloGanador').textContent = empate ? '¡Empate!' : `¡Victoria de ${datos[`equipo${ganador}`].nombre}!`;
+    const tarjetasResultado = empate
+        ? [
+            crearTarjetaResultado(datos.equipo1, 1, ganador),
+            crearTarjetaResultado(datos.equipo2, 2, ganador)
+        ]
+        : [crearTarjetaResultado(datos[`equipo${ganador}`], ganador, ganador)];
+    const marcadorFinal = document.getElementById('marcadorFinal');
+    marcadorFinal.classList.toggle('empate', empate);
+    marcadorFinal.replaceChildren(...tarjetasResultado);
     capaGanador.hidden = false;
     lanzarConfeti();
 
     const cuentaElemento = document.getElementById('cuentaNuevaPartida');
-    let segundosRestantes = datos.segundosParaReinicio || 20;
-    if (cuentaElemento) cuentaElemento.innerText = `Nueva partida en ${segundosRestantes}s...`;
-
     if (intervaloCuentaNuevaPartida) clearInterval(intervaloCuentaNuevaPartida);
-    intervaloCuentaNuevaPartida = setInterval(() => {
-        segundosRestantes--;
-        if (segundosRestantes <= 0) {
-            clearInterval(intervaloCuentaNuevaPartida);
-            intervaloCuentaNuevaPartida = null;
-            return;
-        }
+    if (temporizadorCuentaNuevaPartida) clearTimeout(temporizadorCuentaNuevaPartida);
+    if (cuentaElemento) cuentaElemento.innerText = 'Preparando nueva partida...';
+
+    temporizadorCuentaNuevaPartida = setTimeout(() => {
+        temporizadorCuentaNuevaPartida = null;
+        let segundosRestantes = datos.segundosParaReinicio || 20;
         if (cuentaElemento) cuentaElemento.innerText = `Nueva partida en ${segundosRestantes}s...`;
-    }, 1000);
+        intervaloCuentaNuevaPartida = setInterval(() => {
+            segundosRestantes--;
+            if (segundosRestantes <= 0) {
+                clearInterval(intervaloCuentaNuevaPartida);
+                intervaloCuentaNuevaPartida = null;
+                return;
+            }
+            if (cuentaElemento) cuentaElemento.innerText = `Nueva partida en ${segundosRestantes}s...`;
+        }, 1000);
+    }, datos.demoraCuentaRegresivaMs ?? DURACION_AUDIO_VICTORIA_MS);
+}
+
+socket.on('partida-finalizada', (datos) => {
+    const esperaRestante = Math.max(0, finDeJuegoHasta - Date.now());
+    if (esperaRestante > 0) {
+        resultadoFinalPendiente = datos;
+        temporizadorResultadoFinal = setTimeout(() => {
+            temporizadorResultadoFinal = null;
+            finDeJuegoHasta = 0;
+            const resultado = resultadoFinalPendiente;
+            resultadoFinalPendiente = null;
+            document.getElementById('pantallaFinJuego').hidden = true;
+            mostrarResultadoFinal(resultado);
+        }, esperaRestante);
+        return;
+    }
+
+    finDeJuegoHasta = 0;
+    document.getElementById('pantallaFinJuego').hidden = true;
+    mostrarResultadoFinal(datos);
 });

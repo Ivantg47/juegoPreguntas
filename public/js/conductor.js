@@ -329,13 +329,19 @@ function mostrarCuentaRegresivaNuevaPartida(segundosIniciales) {
     }, 1000);
 }
 
-socket.on('partida-finalizada', (datos) => {
+function bloquearPartidaFinalizada() {
     juegoFinalizado = true;
     limpiarTemporizadorStrike();
     bloquearPanelJugable(true);
 
     const btnFinalizarPartida = document.getElementById('btn-finalizar-partida');
     if (btnFinalizarPartida) btnFinalizarPartida.style.display = 'none';
+}
+
+socket.on('fin-de-juego', bloquearPartidaFinalizada);
+
+socket.on('partida-finalizada', (datos) => {
+    bloquearPartidaFinalizada();
 
     const btnNuevaPartida = document.getElementById('btn-nueva-partida');
     if (btnNuevaPartida) btnNuevaPartida.style.display = 'block';

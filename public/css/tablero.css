@@ -866,6 +866,29 @@ body {
 }
 
 /* CAPA DE PANTALLA DEL GANADOR */
+.capa-fin-juego {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    display: grid;
+    place-items: center;
+    padding: 3vmin;
+    background: radial-gradient(ellipse at 50% 35%, #18354b, #06111f 72%);
+    color: #fff;
+    text-align: center;
+}
+
+.capa-fin-juego[hidden] {
+    display: none;
+}
+
+.capa-fin-juego h1 {
+    margin: 0;
+    font-size: clamp(32px, 8vmin, 96px);
+    letter-spacing: 0.12em;
+    animation: revelarFinal 500ms ease-out both;
+}
+
 .capa-ganador {
     position: fixed;
     inset: 0;
@@ -916,6 +939,11 @@ body {
     width: min(94%, 1000px);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(8px, 2vmin, 30px);
+}
+
+.final-marcador:not(.empate) {
+    grid-template-columns: minmax(0, 650px);
+    justify-content: center;
 }
 
 .final-equipo {

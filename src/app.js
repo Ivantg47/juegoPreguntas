@@ -102,11 +102,15 @@ let equipoBeneficiarioRoboFallido = null;
 let strikesActuales = 0;
 let partidaFinalizada = false;
 let temporizadorNuevaPartida = null;
+let temporizadorResultadoFinal = null;
+let finalizacionPendiente = false;
 let temporizadorIntroduccion = null;
 let introduccionPendiente = false;
 let finIntroduccion = null;
 const tablerosListos = new Set();
 const SEGUNDOS_AUTO_REINICIO = 20;
+const RETRASO_RESULTADO_FINAL_MS = 1000;
+const RETRASO_CUENTA_REGRESIVA_FINAL_MS = 5000;
 const DURACION_INTRODUCCION_MS = 15100;
 const INTERVALO_RONDAS_DOBLES = 3;
 const COLORES_PERMITIDOS = new Set(['#00ffcc', '#ff00ff', '#ffd700', '#ff6b35', '#4caf50', '#3f8cff']);
@@ -293,6 +297,10 @@ function ejecutarReinicioCompleto() {
         clearTimeout(temporizadorNuevaPartida);
         temporizadorNuevaPartida = null;
     }
+    if (temporizadorResultadoFinal) {
+        clearTimeout(temporizadorResultadoFinal);
+        temporizadorResultadoFinal = null;
+    }
     if (temporizadorIntroduccion) {
         clearTimeout(temporizadorIntroduccion);
         temporizadorIntroduccion = null;
@@ -300,6 +308,7 @@ function ejecutarReinicioCompleto() {
     introduccionPendiente = false;
     finIntroduccion = null;
     partidaFinalizada = false;
+    finalizacionPendiente = false;
     configuracionPartida.confirmada = false;
 
     puntuacionEquipo1 = 0;
@@ -375,18 +384,28 @@ function crearResultadoPartida() {
         equipo1: { ...configuracionEquipos.equipo1, puntos: puntuacionEquipo1 },
         equipo2: { ...configuracionEquipos.equipo2, puntos: puntuacionEquipo2 },
         ganador,
-        segundosParaReinicio: SEGUNDOS_AUTO_REINICIO
+        segundosParaReinicio: SEGUNDOS_AUTO_REINICIO,
+        demoraCuentaRegresivaMs: RETRASO_CUENTA_REGRESIVA_FINAL_MS
     };
 }
 
 function finalizarPartida() {
     if (partidaFinalizada || rondasConcluidas.length < 1) return;
     partidaFinalizada = true;
+    finalizacionPendiente = true;
     reiniciarBuzzerPorSerial();
     sincronizarLedsPorSerial();
     if (temporizadorNuevaPartida) clearTimeout(temporizadorNuevaPartida);
-    temporizadorNuevaPartida = setTimeout(ejecutarReinicioCompleto, SEGUNDOS_AUTO_REINICIO * 1000);
-    io.emit('partida-finalizada', crearResultadoPartida());
+    io.emit('fin-de-juego');
+    temporizadorResultadoFinal = setTimeout(() => {
+        temporizadorResultadoFinal = null;
+        finalizacionPendiente = false;
+        temporizadorNuevaPartida = setTimeout(
+            ejecutarReinicioCompleto,
+            SEGUNDOS_AUTO_REINICIO * 1000 + RETRASO_CUENTA_REGRESIVA_FINAL_MS
+        );
+        io.emit('partida-finalizada', crearResultadoPartida());
+    }, RETRASO_RESULTADO_FINAL_MS);
 }
 
 io.on('connection', (socket) => {
@@ -396,7 +415,10 @@ io.on('connection', (socket) => {
 
     // 🚀 BLINDAJE: Enviamos tanto equipo1/equipo2 como e1/e2 para que el tablero lea los puntos correctamente
     socket.emit('actualizar-marcador', { equipo1: puntuacionEquipo1, equipo2: puntuacionEquipo2 });
-    if (partidaFinalizada) socket.emit('partida-finalizada', crearResultadoPartida());
+    if (partidaFinalizada) {
+        if (finalizacionPendiente) socket.emit('fin-de-juego');
+        else socket.emit('partida-finalizada', crearResultadoPartida());
+    }
 
     socket.on('configurar-partida', datos => {
         if (configuracionPartida.confirmada || partidaFinalizada) {

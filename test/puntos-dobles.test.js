@@ -86,18 +86,26 @@ function crearPartida({ confirmar = true, banco = preguntas } = {}) {
         __dirname: path.join(__dirname, '..', 'src'),
         console: { log() {}, error: (...datos) => errores.push(datos) },
         setTimeout: (callback, duracion) => {
-            if (duracion < 10000) {
+            if (duracion < 5000 && duracion !== 1000) {
                 callback();
                 return 0;
             }
             const id = ++siguienteTemporizador;
-            temporizadores.set(id, callback);
+            temporizadores.set(id, { callback, duracion });
             return id;
         },
         clearTimeout: id => temporizadores.delete(id)
     });
     vm.runInContext(codigoServidor, contexto);
     if (confirmar) manejadores['configurar-partida']({ categoria: '100 mexicanos dijeron', totalPreguntas: 6 });
+
+    function completarTemporizador(duracion) {
+        for (const [id, temporizador] of temporizadores) {
+            if (temporizador.duracion !== duracion) continue;
+            temporizadores.delete(id);
+            temporizador.callback();
+        }
+    }
 
     return {
         preparar: () => {
@@ -106,10 +114,7 @@ function crearPartida({ confirmar = true, banco = preguntas } = {}) {
             }
             manejadores['tablero-listo']();
             manejadores['intro-audio-iniciado']();
-            for (const [id, callback] of temporizadores) {
-                temporizadores.delete(id);
-                callback();
-            }
+            completarTemporizador(15100);
         },
         confirmarPartida: (categoria = '100 mexicanos dijeron', totalPreguntas = 6, modo) =>
             manejadores['configurar-partida']({ categoria, totalPreguntas, modo }),
@@ -140,12 +145,8 @@ function crearPartida({ confirmar = true, banco = preguntas } = {}) {
         tableroListo: () => manejadores['tablero-listo'](),
         estadoActual: () => vm.runInContext('crearEstadoPreguntaActual()', contexto),
         confirmarAudio: () => manejadores['intro-audio-iniciado'](),
-        completarIntroduccion: () => {
-            for (const [id, callback] of temporizadores) {
-                temporizadores.delete(id);
-                callback();
-            }
-        },
+        completarIntroduccion: () => completarTemporizador(15100),
+        completarTemporizador,
         contar: evento => eventos.filter(entrada => entrada.evento === evento).length,
         ultimo: evento => eventos.filter(entrada => entrada.evento === evento).at(-1).datos
     };
@@ -500,15 +501,19 @@ test('completar el total seleccionado muestra ganador una vez y exige confirmar 
     partida.preparar();
     partida.accion('revelar_respuesta', { id: 1 });
     partida.accion('finalizar_ronda_puntos', { equipo: 1 });
-    assert.equal(partida.contar('partida-finalizada'), 1);
-    assert.equal(partida.ultimo('partida-finalizada').ganador, 1);
+    assert.equal(partida.contar('fin-de-juego'), 1);
+    assert.equal(partida.contar('partida-finalizada'), 0);
     assert.equal(partida.estadoActual().total, 1);
     assert.equal(partida.estadoActual().concluidas.length, 1);
     assert.equal(partida.estadoActual().estado.partidaFinalizada, true);
     assert.ok(partida.estadoActual().datos);
     partida.accion('finalizar_ronda_puntos', { equipo: 1 });
+    partida.completarTemporizador(1000);
     assert.equal(partida.contar('partida-finalizada'), 1);
+    assert.equal(partida.ultimo('partida-finalizada').ganador, 1);
+    assert.equal(partida.ultimo('partida-finalizada').demoraCuentaRegresivaMs, 5000);
     partida.completarIntroduccion();
+    partida.completarTemporizador(25000);
     assert.equal(partida.estadoActual().configuracionPartida.confirmada, false);
     assert.equal(partida.estadoActual().estado.partidaFinalizada, false);
     assert.equal(partida.estadoActual().estado.introduccionBloqueada, true);
@@ -526,7 +531,8 @@ test('saltar a la ultima pregunta no termina antes del total ni permite repetir 
     assert.equal(partida.estadoActual().numero, 0);
     assert.match(partida.ultimo('error-configuracion-partida').mensaje, /pendiente/);
     partida.accion('finalizar_ronda_puntos', { equipo: 2 });
-    assert.equal(partida.contar('partida-finalizada'), 1);
+    assert.equal(partida.contar('fin-de-juego'), 1);
+    assert.equal(partida.contar('partida-finalizada'), 0);
     assert.equal(partida.estadoActual().concluidas.length, 2);
 });
 
