@@ -1,0 +1,1212 @@
+[
+  {
+    "pregunta": "Menciona algo que haces en los primeros minutos después de despertar",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Revisar el celular", "puntos": 48},
+      {"texto": "Apagar la alarma", "puntos": 25},
+      {"texto": "Ir al baño", "puntos": 15},
+      {"texto": "Estirarse", "puntos": 8},
+      {"texto": "Tomar agua", "puntos": 4}
+    ]
+  },
+  {
+    "pregunta": "Menciona una comida típica mexicana que se vende en la calle",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Tacos (pastor, suadero, etc.)", "puntos": 55},
+      {"texto": "Tamales", "puntos": 22},
+      {"texto": "Elotes", "puntos": 12},
+      {"texto": "Quesadillas", "puntos": 8},
+      {"texto": "Pambazos", "puntos": 3}
+    ]
+  },
+  {
+    "pregunta": "Menciona una excusa para llegar tarde al trabajo o a la escuela",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Había mucho tráfico", "puntos": 52},
+      {"texto": "Se retrasó el transporte público", "puntos": 24},
+      {"texto": "Me quedé dormido", "puntos": 14},
+      {"texto": "Regresé por algo que olvidé", "puntos": 6},
+      {"texto": "Me sentía mal del estómago", "puntos": 4}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que suele haber en el refrigerador de una casa",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Leche", "puntos": 45},
+      {"texto": "Agua", "puntos": 26},
+      {"texto": "Huevos", "puntos": 15},
+      {"texto": "Salsa", "puntos": 11},
+      {"texto": "Sobras de comida", "puntos": 3}
+    ]
+  },
+  {
+    "pregunta": "Menciona un superpoder que te gustaría tener",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Volar", "puntos": 42},
+      {"texto": "Invisibilidad", "puntos": 28},
+      {"texto": "Teletransportación", "puntos": 18},
+      {"texto": "Leer la mente", "puntos": 9},
+      {"texto": "Viajar en el tiempo", "puntos": 3}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que se te puede olvidar al salir de casa",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Las llaves", "puntos": 49},
+      {"texto": "El celular", "puntos": 31},
+      {"texto": "La cartera o monedero", "puntos": 12},
+      {"texto": "Los lentes de sol", "puntos": 5},
+      {"texto": "El paraguas", "puntos": 3}
+    ]
+  },
+  {
+    "pregunta": "Menciona un lugar fuera de la cama donde alguien se queda dormido sin querer",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "En el transporte público (autobús/metro)", "puntos": 46},
+      {"texto": "En el sillón", "puntos": 33},
+      {"texto": "En el salón de clases", "puntos": 13},
+      {"texto": "En la sala de espera de un médico", "puntos": 5},
+      {"texto": "En el trabajo", "puntos": 3}
+    ]
+  },
+  {
+    "pregunta": "Además del pan, menciona un ingrediente de una hamburguesa",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Carne", "puntos": 50},
+      {"texto": "Queso", "puntos": 24},
+      {"texto": "Lechuga", "puntos": 16},
+      {"texto": "Cebolla", "puntos": 7},
+      {"texto": "Pepinillos", "puntos": 3}
+    ]
+  },
+  {
+    "pregunta": "Menciona un animal que la gente tiene como mascota",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Perro", "puntos": 58},
+      {"texto": "Gato", "puntos": 32},
+      {"texto": "Peces", "puntos": 5},
+      {"texto": "Pájaros / Pericos", "puntos": 3},
+      {"texto": "Hámster", "puntos": 2}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que se hace en una fiesta de cumpleaños",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Partir y comer pastel", "puntos": 44},
+      {"texto": "Bailar", "puntos": 26},
+      {"texto": "Cantar las mañanitas", "puntos": 18},
+      {"texto": "Romper la piñata", "puntos": 9},
+      {"texto": "Abrir regalos", "puntos": 3}
+    ]
+  },
+  {
+    "pregunta": "Menciona en qué gastas dinero cuando recibes la quincena",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Pagar deudas o tarjetas", "puntos": 38},
+      {"texto": "Comprar la despensa", "puntos": 32},
+      {"texto": "Salir a cenar o comer fuera", "puntos": 15},
+      {"texto": "Comprar ropa", "puntos": 10},
+      {"texto": "Pagar servicios (luz, agua o internet)", "puntos": 5}
+    ]
+  },
+  {
+    "pregunta": "Menciona un objeto que un estudiante suele llevar en su mochila",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Cuadernos o libretas", "puntos": 47},
+      {"texto": "Plumas / Bolígrafos", "puntos": 33},
+      {"texto": "Libros de texto", "puntos": 11},
+      {"texto": "Computadora portátil", "puntos": 6},
+      {"texto": "Audífonos", "puntos": 3}
+    ]
+  },
+  {
+    "pregunta": "Menciona un ruido que no te deja dormir por la noche",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Perros ladrando", "puntos": 41},
+      {"texto": "Vecinos con música ruidosa", "puntos": 29},
+      {"texto": "Un mosquito zumbando", "puntos": 16},
+      {"texto": "Ronquidos", "puntos": 11},
+      {"texto": "Goteo de una llave de agua", "puntos": 3}
+    ]
+  },
+  {
+    "pregunta": "Menciona un lugar al que irías en una primera cita",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "A un restaurante", "puntos": 51},
+      {"texto": "A una cafetería", "puntos": 25},
+      {"texto": "Al cine", "puntos": 14},
+      {"texto": "A un parque", "puntos": 7},
+      {"texto": "A un bar", "puntos": 3}
+    ]
+  },
+  {
+    "pregunta": "Menciona un aparato eléctrico o electrónico que usas en casa",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Televisión o Smart TV", "puntos": 43},
+      {"texto": "Celular o Smartphone", "puntos": 31},
+      {"texto": "Horno de microondas", "puntos": 15},
+      {"texto": "Computadora / Laptop", "puntos": 8},
+      {"texto": "Licuadora", "puntos": 3}
+    ]
+  },
+  {
+    "pregunta": "Menciona una profesión u oficio que un niño quiere tener de grande",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Astronauta", "puntos": 35},
+      {"texto": "Bombero", "puntos": 27},
+      {"texto": "Policía", "puntos": 18},
+      {"texto": "Médico / Doctor", "puntos": 14},
+      {"texto": "Youtuber", "puntos": 6}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que te pueden revisar en el aeropuerto antes de viajar",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "La identificación (INE o pasaporte)", "puntos": 48},
+      {"texto": "El pase de abordar", "puntos": 26},
+      {"texto": "El equipaje de mano", "puntos": 16},
+      {"texto": "El equipaje documentado", "puntos": 7},
+      {"texto": "La visa", "puntos": 3}
+    ]
+  },
+  {
+    "pregunta": "Menciona un tipo de música que se escucha en las fiestas familiares en México",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Cumbia", "puntos": 47},
+      {"texto": "Reggaetón", "puntos": 23},
+      {"texto": "Pop", "puntos": 15},
+      {"texto": "Rock en español", "puntos": 10},
+      {"texto": "Regional mexicano (banda, norteño o mariachi)", "puntos": 5}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que haces cuando se va el internet en casa",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Reiniciar el módem", "puntos": 53},
+      {"texto": "Usar los datos del celular", "puntos": 28},
+      {"texto": "Llamar al proveedor de internet", "puntos": 11},
+      {"texto": "Preguntar si los vecinos tienen internet", "puntos": 5},
+      {"texto": "Hacer el quehacer", "puntos": 3}
+    ]
+  },
+  {
+    "pregunta": "Menciona un regalo que compras de última hora para un intercambio navideño",
+    "categoria": "100 mexicanos dijeron",
+    "respuestas": [
+      {"texto": "Chocolates / Dulces", "puntos": 42},
+      {"texto": "Calcetines", "puntos": 29},
+      {"texto": "Tazas", "puntos": 16},
+      {"texto": "Tarjetas de regalo (Netflix, Amazon, etc.)", "puntos": 10},
+      {"texto": "Bufanda", "puntos": 3}
+    ]
+  },
+  {
+    "pregunta": "Además de carne y tortilla, menciona algo que le pones a un taco al pastor",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "Piña", "puntos": 33},
+      {"texto": "Salsa", "puntos": 27},
+      {"texto": "Cebolla", "puntos": 18},
+      {"texto": "Cilantro", "puntos": 13},
+      {"texto": "Limón", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona un sabor de agua fresca que pedirías en una fonda",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "Horchata", "puntos": 34},
+      {"texto": "Jamaica", "puntos": 30},
+      {"texto": "Tamarindo", "puntos": 17},
+      {"texto": "Limón", "puntos": 12},
+      {"texto": "Melón", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que le agregas al pozole cuando ya está servido",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "Lechuga", "puntos": 31},
+      {"texto": "Rábano", "puntos": 25},
+      {"texto": "Limón", "puntos": 22},
+      {"texto": "Orégano", "puntos": 14},
+      {"texto": "Cebolla", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona una pieza de pan dulce que escogerías con las pinzas en una panadería",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "Concha", "puntos": 39},
+      {"texto": "Oreja", "puntos": 24},
+      {"texto": "Cuerno", "puntos": 17},
+      {"texto": "Dona", "puntos": 12},
+      {"texto": "Garibaldi", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Además de queso, menciona un relleno que pedirías para una quesadilla",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "Flor de calabaza", "puntos": 32},
+      {"texto": "Champiñones", "puntos": 26},
+      {"texto": "Huitlacoche", "puntos": 20},
+      {"texto": "Tinga de pollo", "puntos": 14},
+      {"texto": "Chicharrón prensado", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona un utensilio que usarías para hacer tortillas de maíz a mano",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "Comal", "puntos": 40},
+      {"texto": "Prensa para tortillas", "puntos": 35},
+      {"texto": "Metate", "puntos": 12},
+      {"texto": "Tazón para amasar", "puntos": 8},
+      {"texto": "Espátula para voltearlas", "puntos": 5}
+    ]
+  },
+  {
+    "pregunta": "Además de aguacate, menciona algo que le pondrías a un guacamole",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "Limón", "puntos": 30},
+      {"texto": "Cebolla", "puntos": 26},
+      {"texto": "Jitomate", "puntos": 21},
+      {"texto": "Chile", "puntos": 15},
+      {"texto": "Cilantro", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona una fruta que echarías a la olla del ponche navideño",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "Guayaba", "puntos": 34},
+      {"texto": "Tejocote", "puntos": 28},
+      {"texto": "Manzana", "puntos": 20},
+      {"texto": "Ciruela pasa", "puntos": 12},
+      {"texto": "Tamarindo", "puntos": 6}
+    ]
+  },
+  {
+    "pregunta": "Menciona un guisado que te gustaría encontrar en una taquiza",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "Chicharrón en salsa verde", "puntos": 31},
+      {"texto": "Tinga de pollo", "puntos": 26},
+      {"texto": "Papas con chorizo", "puntos": 20},
+      {"texto": "Rajas con crema", "puntos": 14},
+      {"texto": "Bistec encebollado", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona un dulce mexicano que comprarías por pieza en un mercado",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "Palanqueta", "puntos": 29},
+      {"texto": "Alegría de amaranto", "puntos": 25},
+      {"texto": "Cocada", "puntos": 20},
+      {"texto": "Mazapán", "puntos": 17},
+      {"texto": "Gloria de leche", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona un sabor de atole para acompañar unos tamales",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "Chocolate", "puntos": 36},
+      {"texto": "Vainilla", "puntos": 24},
+      {"texto": "Fresa", "puntos": 18},
+      {"texto": "Guayaba", "puntos": 13},
+      {"texto": "Nuez", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona un chile seco que podrías comprar para preparar un mole",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "Ancho", "puntos": 34},
+      {"texto": "Mulato", "puntos": 26},
+      {"texto": "Pasilla", "puntos": 21},
+      {"texto": "Guajillo", "puntos": 12},
+      {"texto": "Chipotle", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que el elotero le pone a un elote en palito",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "Mayonesa", "puntos": 32},
+      {"texto": "Queso rallado", "puntos": 28},
+      {"texto": "Chile en polvo", "puntos": 20},
+      {"texto": "Limón", "puntos": 13},
+      {"texto": "Sal", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona una forma en que pedirías tus huevos en un desayuno mexicano",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "A la mexicana", "puntos": 32},
+      {"texto": "Con jamón", "puntos": 26},
+      {"texto": "Rancheros", "puntos": 19},
+      {"texto": "Con chorizo", "puntos": 14},
+      {"texto": "Divorciados", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona un platillo mexicano en el que la tortilla se sirve frita o dorada",
+    "categoria": "Sabores de México",
+    "respuestas": [
+      {"texto": "Chilaquiles", "puntos": 35},
+      {"texto": "Flautas / Tacos dorados", "puntos": 27},
+      {"texto": "Tostadas", "puntos": 20},
+      {"texto": "Sopa de tortilla", "puntos": 12},
+      {"texto": "Nachos", "puntos": 6}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que usarías como poste para armar una portería en la calle",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Una piedra", "puntos": 36},
+      {"texto": "Una mochila", "puntos": 28},
+      {"texto": "Una botella", "puntos": 18},
+      {"texto": "Un suéter", "puntos": 11},
+      {"texto": "Una cubeta", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona un juego de recreo para el que no necesitas comprar nada",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Las escondidas", "puntos": 34},
+      {"texto": "Las traes", "puntos": 27},
+      {"texto": "Los encantados", "puntos": 18},
+      {"texto": "Piedra, papel o tijera", "puntos": 13},
+      {"texto": "Simón dice", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que lleva puesto un portero de futbol durante un partido",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Guantes", "puntos": 42},
+      {"texto": "Jersey", "puntos": 23},
+      {"texto": "Tachones", "puntos": 17},
+      {"texto": "Espinilleras", "puntos": 12},
+      {"texto": "Calcetas", "puntos": 6}
+    ]
+  },
+  {
+    "pregunta": "Menciona un deporte en el que se golpea la pelota con una raqueta o pala",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Tenis", "puntos": 41},
+      {"texto": "Ping-pong", "puntos": 25},
+      {"texto": "Pádel", "puntos": 16},
+      {"texto": "Squash", "puntos": 11},
+      {"texto": "Ráquetbol", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que hace la afición en las gradas cuando su equipo anota",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Gritar", "puntos": 36},
+      {"texto": "Saltar", "puntos": 24},
+      {"texto": "Abrazarse", "puntos": 19},
+      {"texto": "Aplaudir", "puntos": 13},
+      {"texto": "Agitar una bandera", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que llevas en la mochila para una clase de natación",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Traje de baño", "puntos": 34},
+      {"texto": "Toalla", "puntos": 28},
+      {"texto": "Gogles", "puntos": 20},
+      {"texto": "Gorra de natación", "puntos": 12},
+      {"texto": "Sandalias", "puntos": 6}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que encuentras dentro de la caja de un juego de mesa",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Dados", "puntos": 31},
+      {"texto": "Fichas", "puntos": 26},
+      {"texto": "Tablero", "puntos": 20},
+      {"texto": "Cartas", "puntos": 15},
+      {"texto": "Instructivo", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona una pieza de ajedrez que no sea el peón",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Rey", "puntos": 32},
+      {"texto": "Reina / Dama", "puntos": 27},
+      {"texto": "Caballo", "puntos": 20},
+      {"texto": "Torre", "puntos": 14},
+      {"texto": "Alfil", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que se usa en un partido de beisbol",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Bate", "puntos": 33},
+      {"texto": "Pelota", "puntos": 28},
+      {"texto": "Guante", "puntos": 22},
+      {"texto": "Casco", "puntos": 10},
+      {"texto": "Base", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona una actividad que verías en una competencia de atletismo",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Carrera de velocidad", "puntos": 32},
+      {"texto": "Salto de longitud", "puntos": 24},
+      {"texto": "Carrera de relevos", "puntos": 20},
+      {"texto": "Salto de altura", "puntos": 15},
+      {"texto": "Lanzamiento de disco", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona una parte de la bicicleta que revisarías antes de salir a pedalear",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Llantas", "puntos": 35},
+      {"texto": "Frenos", "puntos": 30},
+      {"texto": "Cadena", "puntos": 17},
+      {"texto": "Asiento", "puntos": 11},
+      {"texto": "Manubrio", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que puede recibir el equipo que gana un torneo escolar",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Trofeo", "puntos": 38},
+      {"texto": "Medallas", "puntos": 28},
+      {"texto": "Diploma", "puntos": 17},
+      {"texto": "Balones nuevos", "puntos": 10},
+      {"texto": "Uniformes", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que usarías para marcar una casilla al jugar lotería mexicana",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Frijol", "puntos": 40},
+      {"texto": "Ficha de plástico", "puntos": 24},
+      {"texto": "Moneda", "puntos": 17},
+      {"texto": "Grano de maíz", "puntos": 12},
+      {"texto": "Piedrita", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona una forma de decidir quién empieza un juego entre amigos",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Echar un volado", "puntos": 32},
+      {"texto": "Jugar piedra, papel o tijera", "puntos": 26},
+      {"texto": "Tirar un dado", "puntos": 19},
+      {"texto": "Sacar un papelito", "puntos": 14},
+      {"texto": "Dejar empezar al más chico", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona un juguete tradicional con el que harías un concurso de habilidad",
+    "categoria": "Deportes y juegos",
+    "respuestas": [
+      {"texto": "Trompo", "puntos": 35},
+      {"texto": "Balero", "puntos": 27},
+      {"texto": "Canicas", "puntos": 20},
+      {"texto": "Yoyó", "puntos": 12},
+      {"texto": "Matatena", "puntos": 6}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que te llevas a la playa para protegerte del sol",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Bloqueador solar", "puntos": 37},
+      {"texto": "Sombrero / Gorra", "puntos": 25},
+      {"texto": "Lentes de sol", "puntos": 18},
+      {"texto": "Sombrilla", "puntos": 13},
+      {"texto": "Playera de manga larga", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona un motivo para hacer una parada en un viaje por carretera",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Ir al baño", "puntos": 34},
+      {"texto": "Cargar gasolina", "puntos": 28},
+      {"texto": "Comer", "puntos": 19},
+      {"texto": "Estirar las piernas", "puntos": 12},
+      {"texto": "Tomar una foto del paisaje", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona un recuerdo pequeño que comprarías en un destino turístico",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Llavero", "puntos": 31},
+      {"texto": "Imán para el refrigerador", "puntos": 27},
+      {"texto": "Postal", "puntos": 19},
+      {"texto": "Taza", "puntos": 14},
+      {"texto": "Pulsera", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que haces para reconocer tu maleta entre otras parecidas",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Atarle un listón", "puntos": 34},
+      {"texto": "Ponerle una etiqueta con mi nombre", "puntos": 28},
+      {"texto": "Pegarle calcomanías", "puntos": 18},
+      {"texto": "Usar una funda de color", "puntos": 13},
+      {"texto": "Dibujarle una marca", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona un lugar que visitarías al recorrer el centro de un pueblo mexicano",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Plaza principal", "puntos": 32},
+      {"texto": "Iglesia", "puntos": 27},
+      {"texto": "Mercado", "puntos": 21},
+      {"texto": "Museo", "puntos": 13},
+      {"texto": "Palacio municipal", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo con lo que te entretienes como pasajero en un viaje largo",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Escuchar música", "puntos": 33},
+      {"texto": "Ver una película", "puntos": 25},
+      {"texto": "Platicar", "puntos": 20},
+      {"texto": "Leer", "puntos": 14},
+      {"texto": "Jugar a las adivinanzas", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona un servicio que buscarías al reservar un hotel para vacaciones",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Alberca", "puntos": 30},
+      {"texto": "Desayuno incluido", "puntos": 26},
+      {"texto": "Internet", "puntos": 22},
+      {"texto": "Estacionamiento", "puntos": 14},
+      {"texto": "Traslado al aeropuerto", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que empacarías para dormir una noche en un campamento",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Casa de campaña", "puntos": 35},
+      {"texto": "Bolsa de dormir", "puntos": 28},
+      {"texto": "Colchoneta", "puntos": 18},
+      {"texto": "Linterna", "puntos": 12},
+      {"texto": "Almohada", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona un paisaje natural que te haría detenerte a tomar una foto",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Cascada", "puntos": 31},
+      {"texto": "Playa", "puntos": 26},
+      {"texto": "Montaña", "puntos": 21},
+      {"texto": "Lago", "puntos": 14},
+      {"texto": "Desierto", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que prepararías en casa antes de irte varios días de vacaciones",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Encargar las mascotas", "puntos": 31},
+      {"texto": "Cerrar el gas", "puntos": 26},
+      {"texto": "Desconectar aparatos", "puntos": 19},
+      {"texto": "Regar las plantas", "puntos": 15},
+      {"texto": "Sacar la basura", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que un guía les pide a los visitantes antes de empezar un recorrido",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Mantenerse con el grupo", "puntos": 33},
+      {"texto": "Recordar el punto de reunión", "puntos": 26},
+      {"texto": "Respetar los horarios", "puntos": 19},
+      {"texto": "No dejar basura", "puntos": 14},
+      {"texto": "Seguir los senderos señalados", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona un gasto que tomarías en cuenta al hacer un presupuesto de viaje",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Hospedaje", "puntos": 32},
+      {"texto": "Transporte", "puntos": 27},
+      {"texto": "Comidas", "puntos": 21},
+      {"texto": "Entradas a atracciones", "puntos": 13},
+      {"texto": "Recuerdos", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que llevarías para comer en un día de campo",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Tortas", "puntos": 35},
+      {"texto": "Fruta picada", "puntos": 26},
+      {"texto": "Ensalada de pasta", "puntos": 17},
+      {"texto": "Papas fritas", "puntos": 14},
+      {"texto": "Galletas", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que te ayuda a ubicarte cuando visitas una ciudad por primera vez",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Mapa del celular", "puntos": 38},
+      {"texto": "Preguntar a un habitante", "puntos": 24},
+      {"texto": "Letreros de las calles", "puntos": 19},
+      {"texto": "Mapa de papel", "puntos": 12},
+      {"texto": "Edificio de referencia", "puntos": 7}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que podrías rentar por una hora para pasear en un parque",
+    "categoria": "Viajes y paseos",
+    "respuestas": [
+      {"texto": "Bicicleta", "puntos": 35},
+      {"texto": "Lancha de pedales", "puntos": 27},
+      {"texto": "Patines", "puntos": 18},
+      {"texto": "Carrito de golf", "puntos": 12},
+      {"texto": "Patín del diablo", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que compras para disfrutar una tarde de películas en casa",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "Palomitas", "puntos": 38},
+      {"texto": "Refresco", "puntos": 24},
+      {"texto": "Dulces", "puntos": 18},
+      {"texto": "Papas", "puntos": 12},
+      {"texto": "Pizza", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona un género de película que escogerías para ver en familia",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "Comedia", "puntos": 34},
+      {"texto": "Animación", "puntos": 27},
+      {"texto": "Aventura", "puntos": 19},
+      {"texto": "Acción", "puntos": 12},
+      {"texto": "Fantasía", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que normalmente haces al llegar al cine",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "Comprar palomitas", "puntos": 35},
+      {"texto": "Buscar mi asiento", "puntos": 25},
+      {"texto": "Comprar bebidas", "puntos": 19},
+      {"texto": "Ir al baño", "puntos": 13},
+      {"texto": "Revisar la cartelera", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona una plataforma donde la gente ve series o películas",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "Netflix", "puntos": 39},
+      {"texto": "Disney+", "puntos": 22},
+      {"texto": "Prime Video", "puntos": 18},
+      {"texto": "Max", "puntos": 13},
+      {"texto": "YouTube", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona un tipo de programa que puedes encontrar en la televisión",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "Noticias", "puntos": 30},
+      {"texto": "Telenovelas", "puntos": 25},
+      {"texto": "Series", "puntos": 20},
+      {"texto": "Deportes", "puntos": 15},
+      {"texto": "Concursos", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que un actor puede hacer antes de salir a escena",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "Repasar su guion", "puntos": 32},
+      {"texto": "Maquillarse", "puntos": 25},
+      {"texto": "Vestirse con el vestuario", "puntos": 19},
+      {"texto": "Calentar la voz", "puntos": 14},
+      {"texto": "Relajarse", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona un instrumento que podrías escuchar en un concierto",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "Guitarra", "puntos": 32},
+      {"texto": "Batería", "puntos": 26},
+      {"texto": "Piano", "puntos": 19},
+      {"texto": "Bajo", "puntos": 14},
+      {"texto": "Trompeta", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que la gente hace cuando escucha su canción favorita",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "Cantar", "puntos": 35},
+      {"texto": "Bailar", "puntos": 27},
+      {"texto": "Subir el volumen", "puntos": 17},
+      {"texto": "Compartirla", "puntos": 12},
+      {"texto": "Grabar un video", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona un lugar donde podrías escuchar música en vivo",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "Auditorio", "puntos": 30},
+      {"texto": "Bar", "puntos": 25},
+      {"texto": "Estadio", "puntos": 20},
+      {"texto": "Restaurante", "puntos": 15},
+      {"texto": "Plaza pública", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona un personaje típico que aparece en un cuento infantil",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "Princesa", "puntos": 30},
+      {"texto": "Bruja", "puntos": 25},
+      {"texto": "Príncipe", "puntos": 20},
+      {"texto": "Dragón", "puntos": 15},
+      {"texto": "Hada", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona una actividad que se hace en un karaoke",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "Cantar con un micrófono", "puntos": 36},
+      {"texto": "Elegir una canción", "puntos": 25},
+      {"texto": "Aplaudir", "puntos": 17},
+      {"texto": "Cantar en grupo", "puntos": 13},
+      {"texto": "Bailar", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que te puede arruinar el final de una serie",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "Un spoiler", "puntos": 42},
+      {"texto": "Que se vaya la luz", "puntos": 20},
+      {"texto": "Que falle el internet", "puntos": 17},
+      {"texto": "Que alguien interrumpa", "puntos": 12},
+      {"texto": "Quedarse dormido", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que suele llevarse a un festival de música",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "Agua", "puntos": 30},
+      {"texto": "Celular", "puntos": 25},
+      {"texto": "Bloqueador solar", "puntos": 18},
+      {"texto": "Gorra", "puntos": 15},
+      {"texto": "Tapones para oídos", "puntos": 12}
+    ]
+  },
+  {
+    "pregunta": "Menciona un premio que podría recibir quien gana un concurso de televisión",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "Dinero", "puntos": 40},
+      {"texto": "Un automóvil", "puntos": 24},
+      {"texto": "Un viaje", "puntos": 16},
+      {"texto": "Electrodomésticos", "puntos": 12},
+      {"texto": "Un trofeo", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que revisarías antes de comprar boletos para un concierto",
+    "categoria": "Cine y entretenimiento",
+    "respuestas": [
+      {"texto": "El precio", "puntos": 31},
+      {"texto": "La fecha", "puntos": 25},
+      {"texto": "El lugar del asiento", "puntos": 20},
+      {"texto": "La ubicación del recinto", "puntos": 14},
+      {"texto": "La hora de inicio", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que limpias con frecuencia en la sala de tu casa",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Piso", "puntos": 30},
+      {"texto": "Muebles", "puntos": 25},
+      {"texto": "Mesa", "puntos": 18},
+      {"texto": "Ventanas", "puntos": 15},
+      {"texto": "Televisión", "puntos": 12}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que suele estar guardado en un cajón de la cocina",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Cubiertos", "puntos": 38},
+      {"texto": "Servilletas", "puntos": 20},
+      {"texto": "Abrelatas", "puntos": 17},
+      {"texto": "Bolsas", "puntos": 14},
+      {"texto": "Encendedor", "puntos": 11}
+    ]
+  },
+  {
+    "pregunta": "Menciona una tarea que normalmente haces antes de salir de casa",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Apagar las luces", "puntos": 30},
+      {"texto": "Cerrar la puerta", "puntos": 26},
+      {"texto": "Revisar que llevo las llaves", "puntos": 20},
+      {"texto": "Sacar la basura", "puntos": 14},
+      {"texto": "Dar de comer a la mascota", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona una prenda que separarías para lavar",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Calcetines", "puntos": 28},
+      {"texto": "Playeras", "puntos": 26},
+      {"texto": "Pantalones", "puntos": 20},
+      {"texto": "Toallas", "puntos": 16},
+      {"texto": "Sábanas", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que usarías para quitar una mancha de la ropa",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Jabón", "puntos": 32},
+      {"texto": "Detergente", "puntos": 26},
+      {"texto": "Quitamanchas", "puntos": 20},
+      {"texto": "Bicarbonato", "puntos": 13},
+      {"texto": "Vinagre", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que guardas en el buró junto a tu cama",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Celular", "puntos": 34},
+      {"texto": "Lámpara", "puntos": 24},
+      {"texto": "Reloj", "puntos": 18},
+      {"texto": "Libro", "puntos": 14},
+      {"texto": "Vaso de agua", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona un artículo que compras en la farmacia además de medicinas",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Pasta dental", "puntos": 28},
+      {"texto": "Shampoo", "puntos": 25},
+      {"texto": "Pañuelos", "puntos": 19},
+      {"texto": "Jabón", "puntos": 16},
+      {"texto": "Bloqueador solar", "puntos": 12}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que haces para ahorrar agua en casa",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Cerrar la llave al cepillarme", "puntos": 31},
+      {"texto": "Tomar duchas cortas", "puntos": 26},
+      {"texto": "Reutilizar agua", "puntos": 19},
+      {"texto": "Lavar cargas completas", "puntos": 14},
+      {"texto": "Reparar fugas", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que pondrías sobre la mesa antes de comer",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Platos", "puntos": 32},
+      {"texto": "Cubiertos", "puntos": 26},
+      {"texto": "Vasos", "puntos": 20},
+      {"texto": "Servilletas", "puntos": 14},
+      {"texto": "Salero", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona un objeto de casa que normalmente necesita pilas",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Control remoto", "puntos": 35},
+      {"texto": "Reloj", "puntos": 23},
+      {"texto": "Juguete", "puntos": 18},
+      {"texto": "Linterna", "puntos": 14},
+      {"texto": "Báscula", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que cambiarías cuando haces limpieza de cama",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Sábanas", "puntos": 37},
+      {"texto": "Funda de almohada", "puntos": 26},
+      {"texto": "Cobija", "puntos": 18},
+      {"texto": "Protector de colchón", "puntos": 11},
+      {"texto": "Colcha", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que podrías encontrar en un botiquín doméstico",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Curitas", "puntos": 30},
+      {"texto": "Vendas", "puntos": 24},
+      {"texto": "Termómetro", "puntos": 19},
+      {"texto": "Antiséptico", "puntos": 15},
+      {"texto": "Gasas", "puntos": 12}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que revisarías si una lámpara deja de encender",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Foco", "puntos": 37},
+      {"texto": "Enchufe", "puntos": 24},
+      {"texto": "Interruptor", "puntos": 18},
+      {"texto": "Cable", "puntos": 13},
+      {"texto": "Pastilla eléctrica", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona un objeto que casi siempre llevas en una bolsa o mochila diaria",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Cartera", "puntos": 30},
+      {"texto": "Celular", "puntos": 28},
+      {"texto": "Llaves", "puntos": 20},
+      {"texto": "Audífonos", "puntos": 13},
+      {"texto": "Gel antibacterial", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que haces cuando recibes una cuenta de servicios",
+    "categoria": "Hogar y vida diaria",
+    "respuestas": [
+      {"texto": "Revisar el total", "puntos": 31},
+      {"texto": "Pagarla", "puntos": 29},
+      {"texto": "Ver la fecha límite", "puntos": 18},
+      {"texto": "Compararla con el mes pasado", "puntos": 13},
+      {"texto": "Guardarla", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona un animal que podrías observar en un parque",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Ardilla", "puntos": 30},
+      {"texto": "Pájaro", "puntos": 27},
+      {"texto": "Mariposa", "puntos": 18},
+      {"texto": "Perro", "puntos": 15},
+      {"texto": "Conejo", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que necesita una planta para crecer",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Agua", "puntos": 35},
+      {"texto": "Luz del sol", "puntos": 27},
+      {"texto": "Tierra", "puntos": 20},
+      {"texto": "Aire", "puntos": 10},
+      {"texto": "Fertilizante", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona un animal que viva en el mar",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Delfín", "puntos": 31},
+      {"texto": "Tiburón", "puntos": 25},
+      {"texto": "Tortuga marina", "puntos": 19},
+      {"texto": "Ballena", "puntos": 15},
+      {"texto": "Pulpo", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona un insecto que suele aparecer en un jardín",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Hormiga", "puntos": 30},
+      {"texto": "Mariposa", "puntos": 25},
+      {"texto": "Abeja", "puntos": 20},
+      {"texto": "Catarina", "puntos": 15},
+      {"texto": "Saltamontes", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que podrías llevar para una caminata por el bosque",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Agua", "puntos": 34},
+      {"texto": "Calzado cómodo", "puntos": 25},
+      {"texto": "Repelente", "puntos": 18},
+      {"texto": "Gorra", "puntos": 13},
+      {"texto": "Binoculares", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona un animal que suele vivir en una granja",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Gallina", "puntos": 29},
+      {"texto": "Vaca", "puntos": 27},
+      {"texto": "Cerdo", "puntos": 19},
+      {"texto": "Caballo", "puntos": 15},
+      {"texto": "Oveja", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que harías para cuidar un árbol joven",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Regarlo", "puntos": 34},
+      {"texto": "Protegerlo de plagas", "puntos": 22},
+      {"texto": "Ponerle una guía o soporte", "puntos": 18},
+      {"texto": "No pisar alrededor", "puntos": 14},
+      {"texto": "Agregar composta", "puntos": 12}
+    ]
+  },
+  {
+    "pregunta": "Menciona una señal de que se acerca una tormenta",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Cielo oscuro", "puntos": 33},
+      {"texto": "Truenos", "puntos": 27},
+      {"texto": "Viento fuerte", "puntos": 18},
+      {"texto": "Relámpagos", "puntos": 14},
+      {"texto": "Baja la temperatura", "puntos": 8}
+    ]
+  },
+  {
+    "pregunta": "Menciona un animal que pueda vivir en el desierto",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Serpiente", "puntos": 30},
+      {"texto": "Camello", "puntos": 25},
+      {"texto": "Escorpión", "puntos": 20},
+      {"texto": "Lagartija", "puntos": 15},
+      {"texto": "Coyote", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que te pondrías para observar aves en el campo",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Binoculares", "puntos": 38},
+      {"texto": "Gorra", "puntos": 22},
+      {"texto": "Ropa discreta", "puntos": 17},
+      {"texto": "Repelente", "puntos": 13},
+      {"texto": "Guía de aves", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona una fuente natural de agua dulce",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Río", "puntos": 34},
+      {"texto": "Lago", "puntos": 25},
+      {"texto": "Manantial", "puntos": 18},
+      {"texto": "Arroyo", "puntos": 13},
+      {"texto": "Cascada", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona un animal que cambia de color para camuflarse",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Camaleón", "puntos": 45},
+      {"texto": "Pulpo", "puntos": 22},
+      {"texto": "Sepia", "puntos": 13},
+      {"texto": "Rana", "puntos": 11},
+      {"texto": "Pez", "puntos": 9}
+    ]
+  },
+  {
+    "pregunta": "Menciona algo que encontrarías en una reserva natural",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Animales silvestres", "puntos": 32},
+      {"texto": "Senderos", "puntos": 23},
+      {"texto": "Árboles", "puntos": 21},
+      {"texto": "Centro de visitantes", "puntos": 14},
+      {"texto": "Señalamientos", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona una forma de reducir la basura durante un paseo al aire libre",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Llevar una bolsa para residuos", "puntos": 32},
+      {"texto": "Usar una botella reutilizable", "puntos": 26},
+      {"texto": "Evitar empaques desechables", "puntos": 19},
+      {"texto": "Separar reciclables", "puntos": 13},
+      {"texto": "Llevar recipientes reutilizables", "puntos": 10}
+    ]
+  },
+  {
+    "pregunta": "Menciona una característica que ayuda a un animal a sobrevivir en invierno",
+    "categoria": "Naturaleza y animales",
+    "respuestas": [
+      {"texto": "Pelaje grueso", "puntos": 33},
+      {"texto": "Grasa corporal", "puntos": 24},
+      {"texto": "Hibernación", "puntos": 20},
+      {"texto": "Migración", "puntos": 15},
+      {"texto": "Construir una madriguera", "puntos": 8}
+    ]
+  }
+]

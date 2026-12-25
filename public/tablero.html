@@ -20,7 +20,33 @@
             <div class="intro-contenido">
                 <div class="intro-titulo">¡BIENVENIDOS!</div>
                 <div class="intro-subtitulo">PREPAREN SUS PULSADORES</div>
-                <div class="intro-cierre">¡A JUGAR!</div>
+                <div class="intro-escena">
+                    <div class="intro-equipos">
+                        <div class="intro-equipo" id="intro-equipo-1">
+                            <img id="intro-avatar-1" alt="">
+                            <span id="intro-nombre-1"></span>
+                        </div>
+                        <div class="intro-vs">VS</div>
+                        <div class="intro-equipo" id="intro-equipo-2">
+                            <img id="intro-avatar-2" alt="">
+                            <span id="intro-nombre-2"></span>
+                        </div>
+                    </div>
+                    <div class="intro-partida">
+                        <div class="intro-etiqueta">CATEGORÍA</div>
+                        <div class="intro-categoria-fila">
+                            <span id="intro-categoria-icono" aria-hidden="true"></span>
+                            <div id="intro-categoria"></div>
+                        </div>
+                        <div id="intro-rondas"></div>
+                    </div>
+                    <div class="intro-cuenta">
+                        <span class="intro-numero">3</span>
+                        <span class="intro-numero">2</span>
+                        <span class="intro-numero">1</span>
+                    </div>
+                    <div class="intro-cierre">¡A JUGAR!</div>
+                </div>
                 <div class="intro-progreso"><div class="intro-barra"></div></div>
             </div>
         </div>
@@ -32,14 +58,16 @@
             <div class="x-gigante" id="x2">X</div>
             <div class="x-gigante" id="x3">X</div>
         </div>
-        <div class="capa-ganador" id="pantallaGanador">
-            <div class="confeti-contenedor" id="confetiContenedor"></div>
-            <div class="trofeo-ganador">🏆</div>
-            <div class="titulo-ganador" id="tituloGanador">¡GANADOR!</div>
-            <div class="nombre-equipo-ganador" id="nombreEquipoGanador">Equipo 1</div>
-            <div class="puntos-equipo-ganador" id="puntosEquipoGanador">0 puntos</div>
-            <div class="cuenta-nueva-partida" id="cuentaNuevaPartida"></div>
-        </div>
+        <section class="capa-ganador" id="pantallaGanador" aria-labelledby="tituloGanador" hidden>
+            <div class="confeti-contenedor" id="confetiContenedor" aria-hidden="true"></div>
+            <header class="final-cabecera">
+                <span class="final-emblema" id="emblemaFinal" aria-hidden="true"></span>
+                <p class="final-etiqueta">Marcador final</p>
+                <h1 id="tituloGanador" aria-live="polite"></h1>
+            </header>
+            <div class="final-marcador" id="marcadorFinal"></div>
+            <div class="cuenta-nueva-partida" id="cuentaNuevaPartida" role="timer"></div>
+        </section>
         <div class="marquesina-marco" id="marcoPrincipal">
             <div class="fondo-focos">
                 

@@ -126,3 +126,20 @@ button:disabled { background: #445866 !important; color: #8aa1b3 !important; cur
 
 /* BARRA DE NAVEGACIÓN INFERIOR */
 .contenedor-nav-rondas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+
+.campos-configuracion { display: flex; flex-wrap: wrap; gap: 15px; }
+.campos-configuracion label { flex: 1; min-width: 180px; }
+#vista-controles:not([hidden]) { display: flex; flex-direction: column; gap: 15px; }
+.campos-configuracion select {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px;
+    background: #203543;
+    color: #e2e8f0;
+    border: 1px solid #445866;
+    border-radius: 6px;
+    font-size: 16px;
+}
+#btn-confirmar-partida { background: #4CAF50; color: white; }
+#estado-configuracion-partida { margin-bottom: 0; color: #ffd700; }

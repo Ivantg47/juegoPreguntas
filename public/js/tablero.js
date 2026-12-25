@@ -217,6 +217,7 @@ let inicioPendiente = null;
 let finInicioMostrado = null;
 let audioInicioActivo = null;
 let equiposListosTablero = false;
+let configuracionPartidaConfirmada = false;
 let configuracionEquiposTablero = {};
 let introduccionBloqueadaTablero = false;
 let estadoAudioTablero = 'pendiente';
@@ -227,8 +228,8 @@ let solicitudBloqueoPantalla = null;
 
 function actualizarPantallaEspera() {
     const espera = document.getElementById('pantallaEspera');
-    espera.classList.toggle('visible', !equiposListosTablero || introduccionBloqueadaTablero);
-    document.getElementById('tituloEspera').textContent = equiposListosTablero ? '¡TODO LISTO PARA JUGAR!' : 'PREPARANDO EL JUEGO';
+    espera.classList.toggle('visible', !configuracionPartidaConfirmada || !equiposListosTablero || introduccionBloqueadaTablero);
+    document.getElementById('tituloEspera').textContent = equiposListosTablero && configuracionPartidaConfirmada ? '¡TODO LISTO PARA JUGAR!' : 'PREPARANDO EL JUEGO';
     for (let equipo = 1; equipo <= 2; equipo++) {
         const listo = Boolean(configuracionEquiposTablero[`equipo${equipo}`]?.listo);
         const indicador = document.getElementById(`esperaEquipo${equipo}`);
@@ -237,13 +238,34 @@ function actualizarPantallaEspera() {
     }
 
     let mensaje = 'Equipos listos';
-    if (!equiposListosTablero) mensaje = 'Esperando a ambos equipos';
+    if (!configuracionPartidaConfirmada) mensaje = 'Esperando la configuración del conductor';
+    else if (!equiposListosTablero) mensaje = 'Esperando a ambos equipos';
     else if (estadoAudioTablero === 'bloqueado') mensaje = 'Presiona OK para iniciar';
     else if (estadoAudioTablero === 'error') mensaje = 'No se pudo reproducir inicio.mp3';
     document.getElementById('mensajeEspera').textContent = mensaje;
     const botonAudio = document.getElementById('btn-iniciar-audio');
-    botonAudio.hidden = estadoAudioTablero !== 'bloqueado' && estadoAudioTablero !== 'error';
+    botonAudio.hidden = !configuracionPartidaConfirmada || !equiposListosTablero
+        || (estadoAudioTablero !== 'bloqueado' && estadoAudioTablero !== 'error');
     botonAudio.textContent = estadoAudioTablero === 'error' ? 'REINTENTAR INICIO' : 'INICIAR JUEGO';
+}
+
+function actualizarDatosIntroduccion(configuracionEquipos, coloresEquipos) {
+    for (let equipo = 1; equipo <= 2; equipo++) {
+        const clave = `equipo${equipo}`;
+        const datos = configuracionEquipos?.[clave];
+        const tarjeta = document.getElementById(`intro-equipo-${equipo}`);
+        const avatar = document.getElementById(`intro-avatar-${equipo}`);
+        tarjeta.style.setProperty('--intro-color', coloresEquipos?.[clave] || (equipo === 1 ? '#00ffcc' : '#ff00ff'));
+        document.getElementById(`intro-nombre-${equipo}`).textContent = datos?.nombre || `Equipo ${equipo}`;
+        avatar.hidden = !datos?.avatar;
+        if (datos?.avatar) {
+            avatar.src = `/images/avatars/${encodeURIComponent(datos.avatar)}`;
+            avatar.alt = `Avatar de ${datos.nombre || `Equipo ${equipo}`}`;
+        } else {
+            avatar.removeAttribute('src');
+            avatar.alt = '';
+        }
+    }
 }
 
 function ocultarIntroduccion() {
@@ -270,7 +292,7 @@ function mostrarIntroduccion(datos) {
 }
 
 function intentarReproducirIntroduccion() {
-    if (!introduccionBloqueadaTablero || audioInicioActivo) return;
+    if (!configuracionPartidaConfirmada || !equiposListosTablero || !introduccionBloqueadaTablero || audioInicioActivo) return;
     if (inicioPendiente && inicioPendiente.finInicio <= Date.now()) return;
 
     estadoAudioTablero = 'probando';
@@ -383,15 +405,24 @@ function aplicarImagenAvatar(contenedor, avatar, textoAlternativo = '') {
     if (imagen) contenedor.appendChild(imagen);
 }
 
-function mostrarIdentidadesGanadoras(contenedor, equipos) {
-    if (!contenedor) return;
-    contenedor.replaceChildren();
-    equipos.forEach((datos, indice) => {
-        if (indice > 0) contenedor.appendChild(document.createTextNode(' y '));
-        const imagen = crearImagenAvatar(datos.avatar, `Avatar de ${datos.nombre}`);
-        if (imagen) contenedor.appendChild(imagen);
-        contenedor.appendChild(document.createTextNode(datos.nombre));
-    });
+function crearTarjetaResultado(datos, equipo, ganador) {
+    const tarjeta = document.createElement('div');
+    tarjeta.className = 'final-equipo';
+    tarjeta.style.setProperty('--acento-equipo', `var(--color-equipo-${equipo})`);
+    tarjeta.classList.toggle('campeon', equipo === ganador);
+    const etiqueta = document.createElement('span');
+    etiqueta.className = 'final-etiqueta';
+    etiqueta.textContent = equipo === ganador ? `Equipo ${equipo} · Ganador` : `Equipo ${equipo}`;
+    tarjeta.append(etiqueta);
+    const avatar = crearImagenAvatar(datos.avatar);
+    if (avatar) tarjeta.append(avatar);
+    const nombre = document.createElement('strong');
+    nombre.textContent = datos.nombre;
+    const puntos = document.createElement('span');
+    puntos.className = 'final-puntos';
+    puntos.textContent = `${datos.puntos} ${datos.puntos === 1 ? 'punto' : 'puntos'}`;
+    tarjeta.append(nombre, puntos);
+    return tarjeta;
 }
 
 function aplicarConfiguracionEquipos(configuracion) {
@@ -457,8 +488,10 @@ function ajustarTodasLasRespuestas() {
 window.addEventListener('resize', () => requestAnimationFrame(ajustarTodasLasRespuestas));
 
 socket.on('equipos-actualizados', info => {
+    configuracionPartidaConfirmada = Boolean(info.configuracionConfirmada);
     aplicarConfiguracionEquipos(info.configuracionEquipos);
     configuracionEquiposTablero = info.configuracionEquipos;
+    actualizarDatosIntroduccion(info.configuracionEquipos, info.coloresEquipos);
     equiposListosTablero = Boolean(info.equiposListos);
     introduccionBloqueadaTablero = Boolean(info.introduccionBloqueada);
     actualizarPantallaEspera();
@@ -605,15 +638,34 @@ socket.on('tablero-transferir-y-limpiar', () => {
 
 // 🚀 CORRECCIÓN: Combinamos las dos funciones duplicadas en un solo evento limpio
 socket.on('cargar-pregunta-actual', (info) => {
+    configuracionPartidaConfirmada = Boolean(info.configuracionPartida.confirmada);
+    const configuracion = info.configuracionPartida;
+    const tema = configuracion.modo === 'mezcla' ? 'Mezclar todas las categorías' : configuracion.categoria;
+    const iconosCategoria = {
+        '100 mexicanos dijeron': '🎙️',
+        'Sabores de México': '🌮',
+        'Deportes y juegos': '⚽',
+        'Viajes y paseos': '🧳',
+        'Cine y entretenimiento': '🎬',
+        'Hogar y vida diaria': '🏠',
+        'Naturaleza y animales': '🌿'
+    };
+    document.getElementById('intro-categoria-icono').textContent = configuracion.confirmada
+        ? configuracion.modo === 'mezcla' ? '🎲' : iconosCategoria[tema] || '🎉'
+        : '';
+    document.getElementById('intro-categoria').textContent = configuracion.confirmada ? tema : '';
+    document.getElementById('intro-rondas').textContent = configuracion.confirmada
+        ? `PARTIDA DE ${configuracion.totalPreguntas} ${configuracion.totalPreguntas === 1 ? 'RONDA' : 'RONDAS'}` : '';
     configuracionEquiposTablero = info.configuracionEquipos;
+    actualizarDatosIntroduccion(info.configuracionEquipos, info.coloresEquipos);
     equiposListosTablero = Boolean(info.equiposListos);
     introduccionBloqueadaTablero = Boolean(info.estado?.introduccionBloqueada);
-    if (!introduccionBloqueadaTablero) {
+    if (!configuracionPartidaConfirmada || !introduccionBloqueadaTablero) {
         ocultarIntroduccion();
-        if (!equiposListosTablero) estadoAudioTablero = 'pendiente';
+        if (!configuracionPartidaConfirmada || !equiposListosTablero) estadoAudioTablero = 'pendiente';
     }
     actualizarPantallaEspera();
-    if (rondaActual !== null && info.ronda !== rondaActual && info.equiposListos) {
+    if (rondaActual !== null && info.ronda !== rondaActual && info.equiposListos && configuracionPartidaConfirmada) {
         reproducirVamosAJugar();
     }
     if (info.ronda !== rondaActual) actualizarIndicadorPuntosDobles(1);
@@ -621,8 +673,8 @@ socket.on('cargar-pregunta-actual', (info) => {
 
     // Si la pantalla de ganador estaba visible, un nuevo estado de juego significa que hubo un reinicio
     if (intervaloCuentaNuevaPartida) { clearInterval(intervaloCuentaNuevaPartida); intervaloCuentaNuevaPartida = null; }
-    const capaGanadorPrevia = document.getElementById('pantallaGanador');
-    if (capaGanadorPrevia) capaGanadorPrevia.classList.remove('visible');
+    document.getElementById('pantallaGanador').hidden = true;
+    document.getElementById('confetiContenedor').replaceChildren();
 
     aplicarColoresEquipos(info.coloresEquipos);
     aplicarConfiguracionEquipos(info.configuracionEquipos);
@@ -690,10 +742,11 @@ function lanzarConfeti() {
     const contenedor = document.getElementById('confetiContenedor');
     if (!contenedor) return;
 
-    contenedor.innerHTML = '';
-    const colores = ['#ffd700', '#00ffcc', '#ff00ff', '#ff6b35', '#4caf50', '#3f8cff'];
+    contenedor.replaceChildren();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colores = ['#ffd700', '#ffffff', 'var(--color-equipo-1)', 'var(--color-equipo-2)'];
 
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 36; i++) {
         const pieza = document.createElement('div');
         pieza.className = 'confeti-pieza';
         pieza.style.left = `${Math.random() * 100}vw`;
@@ -707,36 +760,17 @@ function lanzarConfeti() {
 socket.on('partida-finalizada', (datos) => {
     AudioGame.playVictoria();
 
-    let equipoGanador = null;
-    let colorGanador = '#ffd700';
-    if (datos.ganador === 1) {
-        equipoGanador = datos.equipo1;
-        colorGanador = 'var(--color-equipo-1)';
-    } else if (datos.ganador === 2) {
-        equipoGanador = datos.equipo2;
-        colorGanador = 'var(--color-equipo-2)';
-    }
-
-    const tituloGanador = document.getElementById('tituloGanador');
-    const nombreEquipoGanador = document.getElementById('nombreEquipoGanador');
-    const puntosEquipoGanador = document.getElementById('puntosEquipoGanador');
-    const nombreElemento = document.getElementById('nombreEquipoGanador');
-
-    if (equipoGanador) {
-        if (tituloGanador) tituloGanador.innerText = '¡GANADOR!';
-        mostrarIdentidadesGanadoras(nombreEquipoGanador, [equipoGanador]);
-        if (puntosEquipoGanador) puntosEquipoGanador.innerText = `${equipoGanador.puntos} puntos`;
-        if (nombreElemento) nombreElemento.style.textShadow = `0 0 3vw ${colorGanador}`;
-    } else {
-        if (tituloGanador) tituloGanador.innerText = '¡EMPATE!';
-        mostrarIdentidadesGanadoras(nombreEquipoGanador, [datos.equipo1, datos.equipo2]);
-        if (puntosEquipoGanador) puntosEquipoGanador.innerText = `${datos.equipo1.puntos} puntos`;
-    }
-
-    lanzarConfeti();
-
     const capaGanador = document.getElementById('pantallaGanador');
-    if (capaGanador) capaGanador.classList.add('visible');
+    const empate = datos.ganador === 0;
+    capaGanador.style.setProperty('--acento-final', empate ? '#ffd700' : `var(--color-equipo-${datos.ganador})`);
+    document.getElementById('emblemaFinal').textContent = empate ? '🤝' : '🏆';
+    document.getElementById('tituloGanador').textContent = empate ? '¡Empate!' : `¡Victoria de ${datos[`equipo${datos.ganador}`].nombre}!`;
+    document.getElementById('marcadorFinal').replaceChildren(
+        crearTarjetaResultado(datos.equipo1, 1, datos.ganador),
+        crearTarjetaResultado(datos.equipo2, 2, datos.ganador)
+    );
+    capaGanador.hidden = false;
+    lanzarConfeti();
 
     const cuentaElemento = document.getElementById('cuentaNuevaPartida');
     let segundosRestantes = datos.segundosParaReinicio || 20;

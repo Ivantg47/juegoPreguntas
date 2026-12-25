@@ -12,6 +12,7 @@ let colorEquipo = colorPredeterminado;
 let partidaBloqueada = true;
 let introduccionBloqueada = false;
 let configuracionConfirmada = false;
+let configuracionJuegoConfirmada = false;
 let ambosEquiposListos = false;
 let colorSeleccionado = '';
 let avatarSeleccionado = '';
@@ -171,7 +172,8 @@ socket.on('buzzer-reiniciado', () => {
         return;
     }
 
-    estado.innerText = introduccionBloqueada ? 'Presentación inicial en curso' : 'Pulsador activo';
+    estado.innerText = !configuracionJuegoConfirmada ? 'Esperando la configuración del conductor'
+        : introduccionBloqueada ? 'Presentación inicial en curso' : 'Pulsador activo';
     if (!introduccionBloqueada) estado.style.color = colorEquipo;
 });
 
@@ -193,11 +195,14 @@ socket.on('introduccion-finalizada', () => {
 socket.on('colores-equipos-actualizados', actualizarPaleta);
 
 socket.on('equipos-actualizados', info => {
+    configuracionJuegoConfirmada = Boolean(info.configuracionConfirmada);
     introduccionBloqueada = Boolean(info.introduccionBloqueada);
     mostrarConfiguracionEquipo(info.configuracionEquipos, info.coloresEquipos, info.equiposListos);
+    if (ambosEquiposListos && !configuracionJuegoConfirmada) estado.innerText = 'Esperando la configuración del conductor';
 });
 
 socket.on('cargar-pregunta-actual', info => {
+    configuracionJuegoConfirmada = Boolean(info.configuracionPartida.confirmada);
     const estadoPartida = info.estado || {};
     const esMiTurno = estadoPartida.turno === equipo;
 
@@ -214,6 +219,8 @@ socket.on('cargar-pregunta-actual', info => {
     } else if (partidaBloqueada) {
         estado.innerText = 'El rival gano';
         estado.style.color = '#e74c3c';
+    } else if (!configuracionJuegoConfirmada) {
+        estado.innerText = 'Esperando la configuración del conductor';
     } else if (introduccionBloqueada) {
         estado.innerText = 'Presentación inicial en curso';
     } else {

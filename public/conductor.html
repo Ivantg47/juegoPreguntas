@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <meta charset="UTF-8">
         <title>Panel del Conductor</title>
         <script src="/socket.io/socket.io.js"></script>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,7 +11,25 @@
 
         <h1>🎙️ Control Conductor</h1>
 
-        <div id="panel-jugable">
+        <form id="configuracion-partida" class="tarjeta">
+            <h3>Configuración del juego</h3>
+            <div class="campos-configuracion">
+                <label for="categoria-partida">Categoría
+                    <select id="categoria-partida" required disabled>
+                        <option value="">Cargando categorías...</option>
+                    </select>
+                </label>
+                <label for="total-preguntas-partida">Preguntas totales
+                    <select id="total-preguntas-partida" required disabled></select>
+                </label>
+            </div>
+            <p>Confirma en cada partida. La presentación inicia cuando ambos equipos también estén listos.</p>
+            <button id="btn-confirmar-partida" type="submit" disabled>Confirmar configuración</button>
+        </form>
+        <p id="estado-configuracion-partida" role="status" aria-live="polite">Esperando al servidor...</p>
+
+        <main id="vista-controles" hidden>
+        <div id="panel-jugable" class="bloqueado" inert>
         <!-- 1. BLOQUE DE STRIKES CON CANDADOS AUTOMÁTICOS -->
         <div class="tarjeta">
             <h3>Errores / Strikes de la Ronda</h3>
@@ -92,7 +111,7 @@
             <button class="btn-reinicio" onclick="reiniciarPartidaCompleta()">⚠️ REINICIAR PARTIDA COMPLETA</button>
         </div>
 
-        <!-- EL ELEMENTO <script> DE TU CONFIGURACIÓN ACTUAL SE MANTIENE AQUÍ ABAJO -->
+        </main>
         <script src="js/conductor.js"></script>
     </body>
 </html>

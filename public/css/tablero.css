@@ -96,7 +96,9 @@ body {
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: radial-gradient(circle, #164868 0%, #06111f 80%);
+    background:
+        radial-gradient(ellipse at 50% 42%, rgba(22, 72, 104, 0.88) 0%, rgba(6, 17, 31, 0.98) 72%),
+        #06111f;
     pointer-events: none;
 }
 
@@ -108,9 +110,9 @@ body {
     position: absolute;
     width: 70vmin;
     aspect-ratio: 1;
-    border: 0.6vmin dashed #ffd700;
+    border: 0.35vmin solid rgba(255, 215, 0, 0.42);
     border-radius: 50%;
-    box-shadow: 0 0 9vmin #ff6b35, inset 0 0 8vmin #ff6b35;
+    box-shadow: 0 0 5vmin rgba(0, 255, 204, 0.12), inset 0 0 5vmin rgba(255, 215, 0, 0.08);
 }
 
 .pantalla-intro.visible .intro-halo {
@@ -119,10 +121,10 @@ body {
 
 .intro-contenido {
     position: relative;
-    width: min(85vw, 1100px);
+    width: min(90vw, 1200px);
     text-align: center;
     font-weight: 900;
-    text-shadow: 0 0 3vmin #ff6b35;
+    text-shadow: 0 0 2vmin rgba(0, 0, 0, 0.7);
 }
 
 .intro-titulo {
@@ -135,13 +137,131 @@ body {
     font-size: clamp(16px, 3vmin, 42px);
 }
 
+.intro-escena {
+    position: relative;
+    height: min(39vh, 390px);
+    min-height: 220px;
+    margin-top: 1.5vmin;
+}
+
+.intro-equipos,
 .intro-cierre {
     position: absolute;
-    top: 0;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(12px, 4vw, 60px);
+    opacity: 0;
+}
+
+.intro-equipo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5vmin;
+    width: min(28vw, 270px);
+    padding: clamp(12px, 2vmin, 24px);
+    border: 2px solid var(--intro-color);
+    border-radius: 22px;
+    background: rgba(3, 12, 24, 0.78);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--intro-color) 45%, transparent);
+}
+
+.intro-equipo img {
+    width: clamp(64px, 15vmin, 150px);
+    height: clamp(64px, 15vmin, 150px);
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+.intro-equipo img[hidden] {
+    display: none;
+}
+
+.intro-equipo span {
+    color: var(--intro-color);
+    font-size: clamp(18px, 3.2vmin, 40px);
+    overflow-wrap: anywhere;
+}
+
+.intro-vs {
+    color: #fff;
+    font-size: clamp(24px, 6vmin, 68px);
+    font-style: italic;
+    text-shadow: 0 0 24px rgba(255, 215, 0, 0.5);
+}
+
+.intro-partida {
+    position: absolute;
+    inset: 4% 5%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1.4vmin;
+    padding: 2vmin;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(6, 24, 42, 0.95), rgba(11, 51, 72, 0.92));
+    box-shadow: 0 18px 70px rgba(0, 0, 0, 0.42);
+    opacity: 0;
+}
+
+.intro-etiqueta {
+    color: #9ab7c8;
+    font-size: clamp(13px, 1.8vmin, 20px);
+    letter-spacing: 0.28em;
+}
+
+.intro-categoria-fila {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2vmin;
+    max-width: 100%;
+}
+
+#intro-categoria-icono {
+    flex: none;
+    font-size: clamp(32px, 7vmin, 76px);
+}
+
+#intro-categoria {
+    color: #ffd700;
+    font-size: clamp(23px, 5vmin, 58px);
+    overflow-wrap: anywhere;
+}
+
+#intro-rondas {
+    margin-top: 0.5vmin;
+    color: #00ffcc;
+    font-size: clamp(18px, 3vmin, 36px);
+    letter-spacing: 0.08em;
+}
+
+.intro-cuenta {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffd700;
+    font-size: clamp(96px, 25vmin, 250px);
+    line-height: 1;
+    text-shadow: 0 0 36px rgba(255, 215, 0, 0.45);
+}
+
+.intro-numero,
+.intro-cierre {
+    position: absolute;
+    opacity: 0;
+}
+
+.intro-cierre {
     width: 100%;
     color: #00ffcc;
     font-size: clamp(44px, 11vmin, 145px);
-    opacity: 0;
 }
 
 .pantalla-intro.visible .intro-titulo {
@@ -149,7 +269,27 @@ body {
 }
 
 .pantalla-intro.visible .intro-subtitulo {
-    animation: pulsarIntro var(--duracion-intro) ease-in-out var(--desfase-intro) both;
+    animation: entrarIntro var(--duracion-intro) ease-in-out var(--desfase-intro) both;
+}
+
+.pantalla-intro.visible .intro-equipos {
+    animation: revelarEquipos var(--duracion-intro) ease-in-out var(--desfase-intro) both;
+}
+
+.pantalla-intro.visible .intro-partida {
+    animation: revelarPartida var(--duracion-intro) ease-in-out var(--desfase-intro) both;
+}
+
+.pantalla-intro.visible .intro-numero:nth-child(1) {
+    animation: cuentaTres var(--duracion-intro) linear var(--desfase-intro) both;
+}
+
+.pantalla-intro.visible .intro-numero:nth-child(2) {
+    animation: cuentaDos var(--duracion-intro) linear var(--desfase-intro) both;
+}
+
+.pantalla-intro.visible .intro-numero:nth-child(3) {
+    animation: cuentaUno var(--duracion-intro) linear var(--desfase-intro) both;
 }
 
 .pantalla-intro.visible .intro-cierre {
@@ -158,7 +298,7 @@ body {
 
 .intro-progreso {
     height: 1.2vmin;
-    margin-top: 6vmin;
+    margin-top: 2vmin;
     border: 0.2vmin solid #ffd700;
     border-radius: 2vmin;
     overflow: hidden;
@@ -177,28 +317,50 @@ body {
 }
 
 @keyframes girarIntro {
-    from { transform: rotate(0) scale(0.7); opacity: 0; }
-    20%, 80% { opacity: 1; }
-    to { transform: rotate(360deg) scale(1.6); opacity: 0; }
+    from { transform: rotate(0) scale(0.82); opacity: 0.35; }
+    to { transform: rotate(360deg) scale(1.12); opacity: 0.08; }
 }
 
 @keyframes entrarIntro {
-    0% { opacity: 0; transform: translateY(8vmin) scale(0.6); }
-    15%, 65% { opacity: 1; transform: translateY(0) scale(1); }
-    78%, 100% { opacity: 0; transform: translateY(-8vmin) scale(1.2); }
+    0% { opacity: 0; transform: translateY(3vmin); }
+    8%, 20% { opacity: 1; transform: translateY(0); }
+    28%, 100% { opacity: 0; transform: translateY(-1.5vmin); }
 }
 
-@keyframes pulsarIntro {
-    0%, 15% { opacity: 0; transform: scale(0.8); }
-    25%, 45%, 65% { opacity: 1; transform: scale(1); }
-    35%, 55% { opacity: 0.7; transform: scale(1.08); }
-    78%, 100% { opacity: 0; transform: scale(0.8); }
+@keyframes revelarEquipos {
+    0%, 15% { opacity: 0; transform: translateY(3vmin) scale(0.96); }
+    22%, 41% { opacity: 1; transform: translateY(0) scale(1); }
+    49%, 100% { opacity: 0; transform: translateY(-2vmin) scale(1.02); }
+}
+
+@keyframes revelarPartida {
+    0%, 39% { opacity: 0; transform: scale(0.96); }
+    46%, 68% { opacity: 1; transform: scale(1); }
+    75%, 100% { opacity: 0; transform: scale(1.02); }
+}
+
+@keyframes cuentaTres {
+    0%, 68% { opacity: 0; transform: scale(0.7); }
+    70%, 74% { opacity: 1; transform: scale(1); }
+    76%, 100% { opacity: 0; transform: scale(1.15); }
+}
+
+@keyframes cuentaDos {
+    0%, 75% { opacity: 0; transform: scale(0.7); }
+    77%, 81% { opacity: 1; transform: scale(1); }
+    83%, 100% { opacity: 0; transform: scale(1.15); }
+}
+
+@keyframes cuentaUno {
+    0%, 82% { opacity: 0; transform: scale(0.7); }
+    84%, 88% { opacity: 1; transform: scale(1); }
+    90%, 100% { opacity: 0; transform: scale(1.15); }
 }
 
 @keyframes cerrarIntro {
-    0%, 72% { opacity: 0; transform: scale(0.5); }
-    84%, 96% { opacity: 1; transform: scale(1.1); }
-    100% { opacity: 0; transform: scale(1.4); }
+    0%, 88% { opacity: 0; transform: scale(0.94); }
+    92%, 97% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.03); }
 }
 
 @keyframes progresoIntro {
@@ -215,9 +377,30 @@ body {
         animation: none;
     }
 
-    .pantalla-intro.visible .intro-cierre {
+    .pantalla-intro.visible .intro-titulo,
+    .pantalla-intro.visible .intro-subtitulo {
         display: none;
     }
+
+    .intro-escena { height: auto; min-height: 0; }
+    .intro-equipos,
+    .intro-partida,
+    .intro-cuenta {
+        position: relative;
+        inset: auto;
+        opacity: 1;
+        margin: 12px 0;
+    }
+    .intro-equipos { display: flex; }
+    .intro-partida { display: flex; }
+    .intro-cuenta { display: none; }
+    .intro-cierre {
+        position: relative;
+        inset: auto;
+        opacity: 1;
+        font-size: clamp(36px, 8vmin, 90px);
+    }
+    .intro-progreso { display: none; }
 }
 
 /* MARCO EXTERIOR CON LUCES GIGANTES ANIMADAS */
@@ -520,18 +703,6 @@ body {
     object-fit: cover;
 }
 
-.nombre-equipo-ganador img {
-    margin-right: 0.4vw;
-    border-radius: 15%;
-    object-fit: cover;
-    vertical-align: middle;
-}
-
-.nombre-equipo-ganador img {
-    width: 1em;
-    height: 1em;
-}
-
 /* 5. ETIQUETA DE LA RONDA ABAJO - Automatizada */
 .ronda-tag {
     width: calc(18% * var(--escala-componentes));
@@ -697,98 +868,110 @@ body {
 /* CAPA DE PANTALLA DEL GANADOR */
 .capa-ganador {
     position: fixed;
-    top: 0; left: 0; width: 100vw; height: 100vh;
-    background: radial-gradient(circle, #1d3e56 0%, #0b2230 80%);
+    inset: 0;
+    background: #06111f;
+    background-image: radial-gradient(ellipse at 50% 20%, color-mix(in srgb, var(--acento-final) 19%, #10273a), transparent 70%);
     z-index: 10001;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 1.5vh;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.4s ease;
-    overflow: hidden;
+    display: grid;
+    align-content: safe center;
+    justify-items: center;
+    gap: clamp(8px, 2vmin, 24px);
+    padding: 3vmin;
+    text-align: center;
+    overflow: auto;
+    isolation: isolate;
 }
 
-.capa-ganador.visible {
-    opacity: 1;
-    pointer-events: auto;
+.capa-ganador[hidden] {
+    display: none;
 }
 
-.trofeo-ganador {
-    font-size: 18vmin;
-    opacity: 0;
-    transform: scale(0.3) rotate(-20deg);
+.final-cabecera {
+    width: min(94%, 1000px);
+    animation: revelarFinal 500ms ease-out both;
 }
 
-.capa-ganador.visible .trofeo-ganador {
-    animation: aparecerTrofeo 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, flotarTrofeo 2s ease-in-out infinite 0.8s;
+.final-emblema {
+    display: block;
+    font-size: clamp(30px, 9vmin, 100px);
+    line-height: 1.2;
 }
 
-@keyframes aparecerTrofeo {
-    0% { transform: scale(0.3) rotate(-20deg); opacity: 0; }
-    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+.final-etiqueta {
+    margin: 0.4em 0;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: clamp(11px, 1.8vmin, 22px);
+    color: #d3e2ed;
 }
 
-@keyframes flotarTrofeo {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-2vh) scale(1.05); }
+#tituloGanador {
+    margin: 0;
+    font-size: clamp(26px, 6.5vmin, 82px);
+    overflow-wrap: anywhere;
 }
 
-.titulo-ganador {
-    font-size: 6vmin;
+.final-marcador {
+    display: grid;
+    width: min(94%, 1000px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(8px, 2vmin, 30px);
+}
+
+.final-equipo {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 1vmin;
+    padding: clamp(8px, 2.5vmin, 30px);
+    background: #102539;
+    border: 1px solid #405263;
+    border-top: 0.6vmin solid var(--acento-equipo);
+    border-radius: 2vmin;
+    animation: revelarFinal 550ms ease-out 200ms both;
+}
+
+.final-equipo.campeon {
+    border-color: var(--acento-equipo);
+    box-shadow: 0 0 3vmin color-mix(in srgb, var(--acento-equipo) 30%, transparent);
+}
+
+.final-equipo img {
+    width: clamp(40px, 10vmin, 120px);
+    aspect-ratio: 1;
+    object-fit: contain;
+    border-radius: 20%;
+}
+
+.final-equipo strong {
+    max-width: 100%;
+    font-size: clamp(16px, 3.4vmin, 42px);
+    overflow-wrap: anywhere;
+}
+
+.final-puntos {
+    font-size: clamp(17px, 4.2vmin, 52px);
+    font-variant-numeric: tabular-nums;
     color: #ffd700;
-    text-shadow: 0 0 2vw #ff9900;
-    letter-spacing: 0.3vw;
-    opacity: 0;
-}
-
-.nombre-equipo-ganador {
-    font-size: 9vmin;
-    color: #fff;
-    text-shadow: 0 0 3vw var(--color-equipo-1);
-    opacity: 0;
-}
-
-.puntos-equipo-ganador {
-    font-size: 5vmin;
-    font-family: monospace;
-    color: #00ffcc;
-    opacity: 0;
 }
 
 .cuenta-nueva-partida {
-    font-size: 2.5vmin;
-    font-family: monospace;
     color: #cfd8dc;
-    opacity: 0;
+    font: clamp(14px, 2.4vmin, 30px) monospace;
+    animation: revelarFinal 400ms ease-out 750ms both;
 }
 
-.capa-ganador.visible .cuenta-nueva-partida {
-    animation: aparecerTexto 0.6s ease forwards;
-    animation-delay: 1.2s;
-}
-
-.capa-ganador.visible .titulo-ganador,
-.capa-ganador.visible .nombre-equipo-ganador,
-.capa-ganador.visible .puntos-equipo-ganador {
-    animation: aparecerTexto 0.6s ease forwards;
-}
-
-.capa-ganador.visible .titulo-ganador { animation-delay: 0.3s; }
-.capa-ganador.visible .nombre-equipo-ganador { animation-delay: 0.6s; }
-.capa-ganador.visible .puntos-equipo-ganador { animation-delay: 0.9s; }
-
-@keyframes aparecerTexto {
-    0% { opacity: 0; transform: translateY(2vh); }
-    100% { opacity: 1; transform: translateY(0); }
+@keyframes revelarFinal {
+    from { opacity: 0; transform: translateY(1.5vmin); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 /* CONFETI */
 .confeti-contenedor {
     position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
+    inset: 0;
+    overflow: hidden;
+    z-index: -1;
     pointer-events: none;
 }
 
@@ -804,4 +987,10 @@ body {
 @keyframes caerConfeti {
     0% { transform: translateY(0) rotate(0deg); opacity: 1; }
     100% { transform: translateY(110vh) rotate(720deg); opacity: 0.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .final-cabecera, .final-equipo, .cuenta-nueva-partida { animation: none; }
+    .confeti-contenedor { display: none; }
+    .confeti-pieza { animation: none; }
 }

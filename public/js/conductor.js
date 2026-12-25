@@ -21,6 +21,100 @@ let equipoBeneficiarioRoboFallido = null;
 let multiplicadorPuntosActual = 1;
 let rondaDobleAutomatica = false;
 let intervaloCuentaRegresivaNuevaPartida = null;
+let configuracionJuego = null;
+let equiposPreparados = false;
+let presentacionBloqueada = true;
+let juegoFinalizado = false;
+const formularioPartida = document.getElementById('configuracion-partida');
+const selectorCategoria = document.getElementById('categoria-partida');
+const selectorCantidad = document.getElementById('total-preguntas-partida');
+const vistaControles = document.getElementById('vista-controles');
+const botonConfirmarPartida = document.getElementById('btn-confirmar-partida');
+const estadoConfiguracionPartida = document.getElementById('estado-configuracion-partida');
+
+function cargarCantidades(cantidadPreferida) {
+    const categoria = configuracionJuego.categorias[selectorCategoria.selectedIndex];
+    selectorCantidad.replaceChildren();
+    for (let cantidad = 1; cantidad <= categoria.totalPreguntas; cantidad++) {
+        selectorCantidad.add(new Option(String(cantidad), String(cantidad)));
+    }
+    selectorCantidad.value = String(Math.min(cantidadPreferida, categoria.totalPreguntas));
+}
+
+function actualizarConfiguracionPartida(configuracion) {
+    configuracionJuego = configuracion;
+    formularioPartida.hidden = configuracion.confirmada;
+    vistaControles.hidden = !configuracion.confirmada;
+    selectorCategoria.replaceChildren();
+    for (const categoria of configuracion.categorias) {
+        const opcion = document.createElement('option');
+        opcion.value = categoria.nombre;
+        opcion.textContent = categoria.nombre;
+        selectorCategoria.appendChild(opcion);
+    }
+    selectorCategoria.selectedIndex = configuracion.categorias.findIndex(c =>
+        c.modo === configuracion.modo && (c.modo !== 'fija' || c.nombre === configuracion.categoria));
+    cargarCantidades(configuracion.totalPreguntas);
+    selectorCategoria.disabled = configuracion.confirmada;
+    selectorCantidad.disabled = configuracion.confirmada;
+    botonConfirmarPartida.disabled = configuracion.confirmada;
+    const tema = configuracion.modo === 'aleatoria'
+        ? `Categoría sorteada: ${configuracion.categoria}` : selectorCategoria.value;
+    estadoConfiguracionPartida.textContent = configuracion.confirmada
+        ? `${tema} · ${configuracion.totalPreguntas} ${configuracion.totalPreguntas === 1 ? 'pregunta' : 'preguntas'}`
+        : 'Selecciona la categoría y la cantidad de preguntas; después confirma para habilitar el inicio.';
+}
+
+selectorCategoria.addEventListener('change', () => {
+    const opcion = configuracionJuego.categorias[selectorCategoria.selectedIndex];
+    let cantidad = Number(selectorCantidad.value);
+    if (opcion.modo === 'aleatoria') {
+        // Al entrar al sorteo, sugiere una cantidad que permita participar a todos los temas.
+        const temas = configuracionJuego.categorias.filter(c => c.modo === 'fija');
+        cantidad = Math.min(cantidad, ...temas.map(c => c.totalPreguntas));
+    }
+    cargarCantidades(cantidad);
+    estadoConfiguracionPartida.textContent = opcion.modo === 'aleatoria'
+        ? 'Al confirmar se sortea un solo tema entre los que tengan suficientes preguntas.'
+        : opcion.modo === 'mezcla' ? 'Se alternarán temas sin repetir preguntas.'
+        : 'Confirma la selección para habilitar el inicio.';
+});
+
+formularioPartida.addEventListener('submit', evento => {
+    evento.preventDefault();
+    if (!formularioPartida.reportValidity()) return;
+    botonConfirmarPartida.disabled = true;
+    const opcion = configuracionJuego.categorias[selectorCategoria.selectedIndex];
+    socket.emit('configurar-partida', {
+        modo: opcion.modo,
+        categoria: opcion.modo === 'fija' ? opcion.nombre : null,
+        totalPreguntas: Number(selectorCantidad.value)
+    });
+});
+
+socket.on('error-configuracion-partida', datos => {
+    estadoConfiguracionPartida.textContent = datos.mensaje;
+    botonConfirmarPartida.disabled = !socket.connected || Boolean(configuracionJuego?.confirmada);
+});
+
+socket.on('disconnect', () => {
+    bloquearPanelJugable(true);
+    botonConfirmarPartida.disabled = true;
+    estadoConfiguracionPartida.textContent = 'Sin conexión. Esperando al servidor...';
+});
+
+socket.on('equipos-actualizados', datos => {
+    equiposPreparados = Boolean(datos.equiposListos);
+    presentacionBloqueada = Boolean(datos.introduccionBloqueada);
+    bloquearPanelJugable(!configuracionJuego?.confirmada || !equiposPreparados || presentacionBloqueada || juegoFinalizado);
+});
+
+socket.on('preparar-introduccion', () => bloquearPanelJugable(true));
+socket.on('partida-iniciada', () => bloquearPanelJugable(true));
+socket.on('introduccion-finalizada', () => {
+    presentacionBloqueada = false;
+    bloquearPanelJugable(!configuracionJuego?.confirmada || !equiposPreparados || juegoFinalizado);
+});
 
 function actualizarEstadoPuntosDobles(multiplicador, automatica = false) {
     multiplicadorPuntosActual = Number(multiplicador) === 2 ? 2 : 1;
@@ -200,7 +294,10 @@ function actualizarCierreRoboExitoso() {
 
 function bloquearPanelJugable(bloquear) {
     const panel = document.getElementById('panel-jugable');
-    if (panel) panel.classList.toggle('bloqueado', bloquear);
+    if (panel) {
+        panel.classList.toggle('bloqueado', bloquear);
+        panel.inert = bloquear;
+    }
 }
 
 function detenerCuentaRegresivaNuevaPartida() {
@@ -233,6 +330,7 @@ function mostrarCuentaRegresivaNuevaPartida(segundosIniciales) {
 }
 
 socket.on('partida-finalizada', (datos) => {
+    juegoFinalizado = true;
     limpiarTemporizadorStrike();
     bloquearPanelJugable(true);
 
@@ -261,6 +359,9 @@ socket.on('cargar-pregunta-actual', (info) => {
     if (btnFinalizarPartidaReset) btnFinalizarPartidaReset.style.display = 'block';
 
     const estado = info.estado || {};
+    equiposPreparados = Boolean(info.equiposListos);
+    presentacionBloqueada = Boolean(estado.introduccionBloqueada);
+    juegoFinalizado = Boolean(estado.partidaFinalizada);
     preguntaActivaGlobal = info.datos;
     totalRespuestasDeLaTrivia = info.totalRespuestas;
     respuestasDescubiertasActuales = info.respuestasReveladas?.length || 0;
@@ -380,6 +481,8 @@ socket.on('cargar-pregunta-actual', (info) => {
         actualizarCierreRoboFallido();
         actualizarCierreRoboExitoso();
     }
+    actualizarConfiguracionPartida(info.configuracionPartida);
+    bloquearPanelJugable(!configuracionJuego.confirmada || !equiposPreparados || presentacionBloqueada || juegoFinalizado);
 });
 
 socket.on('buzzer-activado', (datos) => {

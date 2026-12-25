@@ -39,7 +39,7 @@ app.get('/estado-led', (req, res) => {
 
 function obtenerEquiposParpadeando() {
     if (!partidaFinalizada) {
-        if (introduccionPendiente || finIntroduccion !== null) {
+        if ((!configuracionPartida.confirmada && ambosEquiposListos()) || introduccionPendiente || finIntroduccion !== null) {
             return [1, 2];
         } else if (!ambosEquiposListos()) {
             return [1, 2].filter(equipo => !configuracionEquipos[`equipo${equipo}`].listo);
@@ -75,8 +75,10 @@ function enviarEquipoActivoPorSerial(equipo) {
     });
 }
 
-let todasLasPreguntasDelJSON = [];
+const preguntasPorCategoria = new Map();
+let opcionesCategoria = [];
 let listaDePreguntasMezcladas = []; 
+let configuracionPartida = { modo: 'fija', categoria: '', totalPreguntas: 0, confirmada: false };
 let rondasConcluidas = [];
 let indicePreguntaActual = 0;
 let juegoBloqueado = false;
@@ -120,6 +122,24 @@ function ambosEquiposListos() {
     return configuracionEquipos.equipo1.listo && configuracionEquipos.equipo2.listo;
 }
 
+function seleccionarPreguntas() {
+    const { modo, categoria, totalPreguntas } = configuracionPartida;
+    if (modo !== 'mezcla') {
+        return barajar(preguntasPorCategoria.get(categoria)).slice(0, totalPreguntas);
+    }
+
+    // Una pregunta por tema en cada vuelta, hasta agotar la cantidad elegida.
+    const grupos = barajar([...preguntasPorCategoria.values()]).map(barajar);
+    const seleccion = [];
+    while (seleccion.length < totalPreguntas) {
+        for (const grupo of grupos) {
+            if (grupo.length) seleccion.push(grupo.pop());
+            if (seleccion.length === totalPreguntas) break;
+        }
+    }
+    return seleccion;
+}
+
 function obtenerPreguntaActual() {
     return listaDePreguntasMezcladas[indicePreguntaActual];
 }
@@ -151,6 +171,7 @@ function crearEstadoPreguntaActual() {
         totalRespuestas: preguntaActual?.respuestas.length || 0,
         respuestasReveladas: respuestasVisibles,
         estado: {
+            partidaFinalizada,
             juegoBloqueado,
             turno: equipoDueñoDelBuzzerActual,
             caraACara: faseBuzzerInicial || caraACaraReintentoActivo,
@@ -160,12 +181,13 @@ function crearEstadoPreguntaActual() {
             equipoBeneficiarioRoboFallido,
             multiplicadorPuntos,
             rondaDobleAutomatica: esRondaDobleAutomatica(),
-            introduccionBloqueada: introduccionPendiente || finIntroduccion !== null,
+            introduccionBloqueada: !configuracionPartida.confirmada || introduccionPendiente || finIntroduccion !== null,
             finIntroduccion,
             strikes: strikesActuales
         },
         coloresEquipos,
         configuracionEquipos,
+        configuracionPartida: { ...configuracionPartida, categorias: opcionesCategoria },
         equiposListos: ambosEquiposListos()
     };
 }
@@ -175,13 +197,13 @@ function emitirMarcador() {
 }
 
 function iniciarIntroduccionSiLista() {
-    if (!introduccionPendiente || tablerosListos.size === 0) return;
+    if (!configuracionPartida.confirmada || !ambosEquiposListos() || !introduccionPendiente || tablerosListos.size === 0) return;
 
     io.emit('preparar-introduccion');
 }
 
 function confirmarAudioIntroduccion(socket) {
-    if (!introduccionPendiente || !tablerosListos.has(socket.id)) return;
+    if (!configuracionPartida.confirmada || !ambosEquiposListos() || !introduccionPendiente || !tablerosListos.has(socket.id)) return;
 
     introduccionPendiente = false;
     finIntroduccion = Date.now() + DURACION_INTRODUCCION_MS;
@@ -204,7 +226,7 @@ function emitirBuzzer(equipo, pulsacion = false) {
 }
 
 function procesarPresionBuzzer(equipo) {
-    if (!ambosEquiposListos() || introduccionPendiente || finIntroduccion !== null
+    if (!configuracionPartida.confirmada || !ambosEquiposListos() || introduccionPendiente || finIntroduccion !== null
         || (equipo !== 1 && equipo !== 2) || juegoBloqueado || partidaFinalizada) {
         return false;
     }
@@ -246,16 +268,23 @@ function avanzarRonda() {
     reiniciarBuzzerPorSerial();
 
     rondasConcluidas.push(indicePreguntaActual);
-    indicePreguntaActual++;
     reiniciarEstadoRonda(rondaAnteriorDoble);
 
-    if (indicePreguntaActual < listaDePreguntasMezcladas.length) {
+    if (rondasConcluidas.length < listaDePreguntasMezcladas.length) {
+        for (let desplazamiento = 1; desplazamiento < listaDePreguntasMezcladas.length; desplazamiento++) {
+            const siguiente = (indicePreguntaActual + desplazamiento) % listaDePreguntasMezcladas.length;
+            if (!rondasConcluidas.includes(siguiente)) {
+                indicePreguntaActual = siguiente;
+                break;
+            }
+        }
         setTimeout(() => {
             cantidadDeRespuestasDeLaPreguntaActual = obtenerPreguntaActual().respuestas.length;
             io.emit('cargar-pregunta-actual', crearEstadoPreguntaActual());
         }, 1500);
     } else {
-        io.emit('juego-terminado', { mensaje: "¡Han completado todas las preguntas disponibles!" });
+        indicePreguntaActual = listaDePreguntasMezcladas.length - 1;
+        finalizarPartida();
     }
 }
 
@@ -271,6 +300,7 @@ function ejecutarReinicioCompleto() {
     introduccionPendiente = false;
     finIntroduccion = null;
     partidaFinalizada = false;
+    configuracionPartida.confirmada = false;
 
     puntuacionEquipo1 = 0;
     puntuacionEquipo2 = 0;
@@ -284,7 +314,7 @@ function ejecutarReinicioCompleto() {
         equipo2: { nombre: '', avatar: '', listo: false }
     };
 
-    listaDePreguntasMezcladas = mezclarPreguntas(todasLasPreguntasDelJSON);
+    listaDePreguntasMezcladas = seleccionarPreguntas();
     reiniciarEstadoRonda();
     cantidadDeRespuestasDeLaPreguntaActual = obtenerPreguntaActual().respuestas.length;
     console.log("¡El juego ha sido reiniciado por completo!");
@@ -299,7 +329,7 @@ function ejecutarReinicioCompleto() {
     sincronizarLedsPorSerial();
 }
 
-function mezclarPreguntas(arreglo) {
+function barajar(arreglo) {
     let listaCopia = [...arreglo];
     for (let i = listaCopia.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -309,12 +339,54 @@ function mezclarPreguntas(arreglo) {
 }
 
 try {
-    todasLasPreguntasDelJSON = JSON.parse(fs.readFileSync('./public/preguntas.json', 'utf8'));
-    listaDePreguntasMezcladas = mezclarPreguntas(todasLasPreguntasDelJSON);
+    const todasLasPreguntasDelJSON = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'preguntas.json'), 'utf8'));
+    if (!Array.isArray(todasLasPreguntasDelJSON) || todasLasPreguntasDelJSON.length === 0
+        || todasLasPreguntasDelJSON.some(pregunta => typeof pregunta.categoria !== 'string'
+            || !pregunta.categoria.trim() || pregunta.categoria !== pregunta.categoria.trim()
+            || !Array.isArray(pregunta.respuestas) || pregunta.respuestas.length === 0)) {
+        throw new Error('El banco debe contener preguntas con categoría y respuestas.');
+    }
+    for (const pregunta of todasLasPreguntasDelJSON) {
+        if (!preguntasPorCategoria.has(pregunta.categoria)) preguntasPorCategoria.set(pregunta.categoria, []);
+        preguntasPorCategoria.get(pregunta.categoria).push(pregunta);
+    }
+    const categorias = Array.from(preguntasPorCategoria, ([nombre, preguntas]) =>
+        ({ modo: 'fija', nombre, totalPreguntas: preguntas.length }));
+    opcionesCategoria = [
+        ...categorias,
+        { modo: 'aleatoria', nombre: 'Categoría aleatoria', totalPreguntas: Math.max(...categorias.map(c => c.totalPreguntas)) },
+        { modo: 'mezcla', nombre: 'Mezclar todas las categorías', totalPreguntas: todasLasPreguntasDelJSON.length }
+    ];
+    configuracionPartida.categoria = categorias[0].nombre;
+    configuracionPartida.totalPreguntas = categorias[0].totalPreguntas;
+    listaDePreguntasMezcladas = seleccionarPreguntas();
     cantidadDeRespuestasDeLaPreguntaActual = listaDePreguntasMezcladas[indicePreguntaActual].respuestas.length;
     console.log(`¡Partida iniciada! Se cargaron y mezclaron ${listaDePreguntasMezcladas.length} preguntas al azar.`);
 } catch (err) {
-    console.log("Error cargando preguntas.json, asegúrate de crearlo.", err);
+    console.error("Error cargando preguntas.json.", err);
+    throw err;
+}
+
+function crearResultadoPartida() {
+    let ganador = 0;
+    if (puntuacionEquipo1 > puntuacionEquipo2) ganador = 1;
+    else if (puntuacionEquipo2 > puntuacionEquipo1) ganador = 2;
+    return {
+        equipo1: { ...configuracionEquipos.equipo1, puntos: puntuacionEquipo1 },
+        equipo2: { ...configuracionEquipos.equipo2, puntos: puntuacionEquipo2 },
+        ganador,
+        segundosParaReinicio: SEGUNDOS_AUTO_REINICIO
+    };
+}
+
+function finalizarPartida() {
+    if (partidaFinalizada || rondasConcluidas.length < 1) return;
+    partidaFinalizada = true;
+    reiniciarBuzzerPorSerial();
+    sincronizarLedsPorSerial();
+    if (temporizadorNuevaPartida) clearTimeout(temporizadorNuevaPartida);
+    temporizadorNuevaPartida = setTimeout(ejecutarReinicioCompleto, SEGUNDOS_AUTO_REINICIO * 1000);
+    io.emit('partida-finalizada', crearResultadoPartida());
 }
 
 io.on('connection', (socket) => {
@@ -324,6 +396,35 @@ io.on('connection', (socket) => {
 
     // 🚀 BLINDAJE: Enviamos tanto equipo1/equipo2 como e1/e2 para que el tablero lea los puntos correctamente
     socket.emit('actualizar-marcador', { equipo1: puntuacionEquipo1, equipo2: puntuacionEquipo2 });
+    if (partidaFinalizada) socket.emit('partida-finalizada', crearResultadoPartida());
+
+    socket.on('configurar-partida', datos => {
+        if (configuracionPartida.confirmada || partidaFinalizada) {
+            socket.emit('error-configuracion-partida', { mensaje: 'Reinicia la partida antes de cambiar su configuración.' });
+            return;
+        }
+        const modo = datos?.modo === undefined ? 'fija' : datos.modo;
+        const opcion = opcionesCategoria.find(c => c.modo === modo && (modo !== 'fija' || c.nombre === datos?.categoria));
+        if (!opcion || !Number.isInteger(datos?.totalPreguntas)
+            || datos.totalPreguntas < 1 || datos.totalPreguntas > opcion.totalPreguntas) {
+            socket.emit('error-configuracion-partida', { mensaje: 'Selecciona una categoría válida y una cantidad entre 1 y las preguntas disponibles.' });
+            return;
+        }
+        const totalPreguntas = datos.totalPreguntas;
+        let categoria = modo === 'fija' ? opcion.nombre : null;
+        if (modo === 'aleatoria') {
+            const elegibles = opcionesCategoria.filter(c => c.modo === 'fija' && c.totalPreguntas >= totalPreguntas);
+            categoria = elegibles[Math.floor(Math.random() * elegibles.length)].nombre;
+        }
+        configuracionPartida = { modo, categoria, totalPreguntas, confirmada: true };
+        listaDePreguntasMezcladas = seleccionarPreguntas();
+        indicePreguntaActual = 0;
+        cantidadDeRespuestasDeLaPreguntaActual = obtenerPreguntaActual().respuestas.length;
+        introduccionPendiente = ambosEquiposListos();
+        io.emit('cargar-pregunta-actual', crearEstadoPreguntaActual());
+        sincronizarLedsPorSerial();
+        iniciarIntroduccionSiLista();
+    });
 
     socket.on('tablero-listo', () => {
         tablerosListos.add(socket.id);
@@ -363,20 +464,28 @@ io.on('connection', (socket) => {
         const ambosEquiposEstabanListos = ambosEquiposListos();
         coloresEquipos[claveEquipo] = color;
         configuracionEquipos[claveEquipo] = { nombre, avatar, listo: true };
-        if (!ambosEquiposEstabanListos && ambosEquiposListos()) introduccionPendiente = true;
+        if (!ambosEquiposEstabanListos && ambosEquiposListos() && configuracionPartida.confirmada) introduccionPendiente = true;
         io.emit('colores-equipos-actualizados', coloresEquipos);
         io.emit('equipos-actualizados', {
             configuracionEquipos,
             coloresEquipos,
             equiposListos: ambosEquiposListos(),
-            introduccionBloqueada: introduccionPendiente || finIntroduccion !== null
+            configuracionConfirmada: configuracionPartida.confirmada,
+            introduccionBloqueada: !configuracionPartida.confirmada || introduccionPendiente || finIntroduccion !== null
         });
         sincronizarLedsPorSerial();
         iniciarIntroduccionSiLista();
     });
 
     socket.on('conductor-accion', (datos) => {
+        if (!datos || typeof datos.accion !== 'string') return;
         console.log(`Acción activada: ${datos.accion}`);
+        const accionesDisponibles = ['reiniciar_todo_el_juego', 'nueva_partida', 'reproducir_vamos_a_jugar'];
+        if ((!configuracionPartida.confirmada || !ambosEquiposListos() || introduccionPendiente || finIntroduccion !== null || partidaFinalizada)
+            && !accionesDisponibles.includes(datos.accion)) {
+            socket.emit('error-configuracion-partida', { mensaje: 'Confirma la configuración, espera a ambos equipos y al fin de la presentación para jugar.' });
+            return;
+        }
         
         if (datos.accion === 'reproducir_vamos_a_jugar') {
             io.emit('tablero-reproducir-vamos-a-jugar');
@@ -609,7 +718,8 @@ io.on('connection', (socket) => {
 
         else if (datos.accion === 'cambiar_pregunta') {
             const nuevoIndice = datos.id;
-            if (Number.isInteger(nuevoIndice) && nuevoIndice >= 0 && nuevoIndice < listaDePreguntasMezcladas.length) {
+            if (Number.isInteger(nuevoIndice) && nuevoIndice >= 0 && nuevoIndice < listaDePreguntasMezcladas.length
+                && !rondasConcluidas.includes(nuevoIndice)) {
                 const rondaAnteriorDoble = nuevoIndice !== indicePreguntaActual && obtenerMultiplicadorPuntos() === 2;
                 indicePreguntaActual = nuevoIndice;
                 reiniciarBuzzerPorSerial();
@@ -617,33 +727,12 @@ io.on('connection', (socket) => {
                 cantidadDeRespuestasDeLaPreguntaActual = obtenerPreguntaActual().respuestas.length;
                 io.emit('cargar-pregunta-actual', crearEstadoPreguntaActual());
             } else {
-                socket.emit('juego-terminado', { mensaje: "No hay más preguntas en ese índice." });
+                socket.emit('error-configuracion-partida', { mensaje: 'Selecciona una pregunta pendiente de esta partida.' });
             }
         }
 
         else if (datos.accion === 'finalizar_partida') {
-            if (rondasConcluidas.length < 1) {
-                return;
-            }
-
-            let ganador = 0; // 0 = empate
-            if (puntuacionEquipo1 > puntuacionEquipo2) ganador = 1;
-            else if (puntuacionEquipo2 > puntuacionEquipo1) ganador = 2;
-
-            console.log(`¡Partida finalizada! Resultado: Equipo 1 (${puntuacionEquipo1}) vs Equipo 2 (${puntuacionEquipo2}).`);
-
-            partidaFinalizada = true;
-            reiniciarBuzzerPorSerial();
-            sincronizarLedsPorSerial();
-            if (temporizadorNuevaPartida) clearTimeout(temporizadorNuevaPartida);
-            temporizadorNuevaPartida = setTimeout(ejecutarReinicioCompleto, SEGUNDOS_AUTO_REINICIO * 1000);
-
-            io.emit('partida-finalizada', {
-                equipo1: { ...configuracionEquipos.equipo1, puntos: puntuacionEquipo1 },
-                equipo2: { ...configuracionEquipos.equipo2, puntos: puntuacionEquipo2 },
-                ganador,
-                segundosParaReinicio: SEGUNDOS_AUTO_REINICIO
-            });
+            finalizarPartida();
         }
 
         else if (datos.accion === 'nueva_partida') {
